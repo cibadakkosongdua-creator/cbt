@@ -62,7 +62,7 @@ const ManageQuestions = () => {
 
   const [form, setForm] = useState({
     type: "PG",
-    subtes: "IPAS",
+    subtes: "literasi",
     stimulus: "",
     question: "",
     image: "",
@@ -72,6 +72,7 @@ const ManageQuestions = () => {
     answerIsian: "",
     pairs: [{ left: "", right: "" }],
     statements: [{ text: "", isTrue: true }],
+    explanation: "",
     difficulty: "medium",
   });
 
@@ -170,8 +171,8 @@ const ManageQuestions = () => {
     return true;
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e, keepOpen = false) => {
+    e?.preventDefault?.();
     if (!validateForm()) return;
 
     setLoading(true);
@@ -182,6 +183,7 @@ const ManageQuestions = () => {
         stimulus: form.stimulus,
         question: form.question,
         image: form.image,
+        explanation: form.explanation || "",
         difficulty: form.difficulty,
         ...(editingId
           ? { updated_at: new Date().toISOString() }
@@ -208,14 +210,34 @@ const ManageQuestions = () => {
         await logActivity("question_edited", `Soal diperbarui: "${form.question.substring(0, 50)}..."`, user);
         toastSuccess("Soal berhasil diperbarui");
         setEditingId(null);
+        resetForm();
+        setShowForm(false);
       } else {
         const { error } = await supabase.from("questions").insert(payload);
         if (error) throw error;
         await logActivity("question_added", `Soal baru: "${form.question.substring(0, 50)}..."`, user);
-        toastSuccess("Soal berhasil disimpan");
+        toastSuccess(keepOpen ? "Soal disimpan! Silakan lanjut soal berikutnya." : "Soal berhasil disimpan");
+        if (keepOpen) {
+          // Pertahankan kategori, subtes, tipe & tingkat kesulitan agar input beruntun cepat
+          setForm((prev) => ({
+            ...prev,
+            stimulus: "",
+            question: "",
+            image: "",
+            options: ["", "", "", ""],
+            answer: 0,
+            answerMultiple: [],
+            answerIsian: "",
+            pairs: [{ left: "", right: "" }],
+            statements: [{ text: "", isTrue: true }],
+            explanation: "",
+          }));
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          resetForm();
+          setShowForm(false);
+        }
       }
-      resetForm();
-      setShowForm(false);
     } catch (err) {
       toastError(err.message || "Gagal menyimpan soal");
     } finally {
@@ -237,6 +259,7 @@ const ManageQuestions = () => {
       answerIsian: "",
       pairs: [{ left: "", right: "" }],
       statements: [{ text: "", isTrue: true }],
+      explanation: "",
       difficulty: "medium",
     });
   };
@@ -300,6 +323,7 @@ const ManageQuestions = () => {
       answerIsian: q.answerIsian != null ? q.answerIsian.toString() : (q.answer != null && typeof q.answer === 'string' ? q.answer : ""),
       pairs: q.pairs || [{ left: "", right: "" }],
       statements: q.statements || [{ text: "", isTrue: true }],
+      explanation: q.explanation || "",
       difficulty: q.difficulty || "medium",
     });
     setEditingId(q.id);
@@ -323,8 +347,8 @@ const ManageQuestions = () => {
       const subtesLabel = form.subtes;
       const prompt = `Buatkan 1 soal pilihan ganda untuk siswa SD untuk mata pelajaran ${subtesLabel} tentang: ${topic}.
 Jawab HANYA dalam format JSON berikut, tidak ada teks lain:
-{"question":"...","options":["A. ...","B. ...","C. ...","D. ..."],"answer":0,"difficulty":"easy"}
-Catatan: answer adalah index (0-3) dari pilihan yang benar. difficulty bisa easy/medium/hard.`;
+{"question":"...","options":["teks opsi pertama","teks opsi kedua","teks opsi ketiga","teks opsi keempat"],"answer":0,"explanation":"penjelasan singkat ramah anak SD","difficulty":"easy"}
+Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) dari pilihan yang benar. difficulty bisa easy/medium/hard.`;
       const raw = await callGemini(prompt);
       const jsonMatch = raw.match(/\{[\s\S]*\}/);
       if (!jsonMatch) throw new Error("Format AI tidak valid");
@@ -335,9 +359,10 @@ Catatan: answer adalah index (0-3) dari pilihan yang benar. difficulty bisa easy
         subtes: form.subtes,
         question: parsed.question || "",
         options: Array.isArray(parsed.options)
-          ? parsed.options.slice(0, 4)
+          ? parsed.options.slice(0, 4).map((o) => String(o || "").replace(/^[A-Ea-e][.)]\s*/, "").trim())
           : ["", "", "", ""],
         answer: typeof parsed.answer === "number" ? parsed.answer : 0,
+        explanation: parsed.explanation || "",
         difficulty: parsed.difficulty || "easy",
       }));
       setShowForm(true);
