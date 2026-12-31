@@ -132,7 +132,7 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base", war
     );
   }
 
-  /* â”€â”€ ISIAN â€” Free text â”€â”€ */
+  /* ── ISIAN — Free text ── */
   if (currentQ.type === "ISIAN") {
     return (
       <textarea
@@ -145,7 +145,7 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base", war
     );
   }
 
-  /* â”€â”€ JODOH â€” Interactive Matching (Dropdown per item) â”€â”€ */
+  /* ── JODOH — Interactive Matching (Dropdown per item) ── */
   if (currentQ.type === "JODOH") {
     const userMap = answers[currentQ.id] && typeof answers[currentQ.id] === "object"
       ? answers[currentQ.id]
@@ -224,7 +224,7 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base", war
     );
   }
 
-  /* â”€â”€ BS â€” Benar / Salah â”€â”€ */
+  /* ── BS — Benar / Salah ── */
   if (currentQ.type === "BS") {
     const setBSAnswer = (idx, value) => {
       playSound("pop");

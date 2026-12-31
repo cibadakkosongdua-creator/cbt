@@ -18,7 +18,7 @@ import HistoryTab from "./student/HistoryTab";
 import RankingTab from "./student/RankingTab";
 import ProfileTab from "./student/ProfileTab";
 
-/* â”€â”€ Notification helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Notification helpers ────────────────────────────── */
 const NOTIF_SEEN_KEY = "cbt_student_notif_seen_ids";
 const NOTIF_TS_KEY = "cbt_student_notif_seen_ts";
 
@@ -49,14 +49,14 @@ const setSeenTimestamp = (ts) => {
   } catch { /* noop */ }
 };
 
-/* â”€â”€ component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── component ───────────────────────────────────────── */
 const StudentDash = () => {
   const navigate  = useNavigate();
   const location  = useLocation();
   const { user, logout, updateUser } = useAuthStore();
   const [selectedMode, setSelectedMode] = useState("tryout");
 
-  /* â”€â”€ Sync user data from DB â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* ── Sync user data from DB ─────────────────────────── */
   useEffect(() => {
     if (!user?.id) return;
     const syncUser = async () => {
@@ -130,7 +130,7 @@ const StudentDash = () => {
     if (item) navigate(item.path);
   };
 
-  /* â”€â”€ Live config â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* ── Live config ─────────────────────────────────────── */
   useEffect(() => {
     const fetchConfig = async () => {
       try {
@@ -177,7 +177,7 @@ const StudentDash = () => {
     return () => supabase.removeChannel(settingsChannel);
   }, []);
 
-  /* â”€â”€ Announcements â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* ── Announcements ───────────────────────────────────── */
   const fetchAnnouncements = async () => {
     const { data, error } = await supabase
       .from("announcements")
@@ -196,7 +196,7 @@ const StudentDash = () => {
     return () => supabase.removeChannel(channel);
   }, []);
 
-  /* â”€â”€ Own results â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* ── Own results ─────────────────────────────────────── */
   const fetchOwnResults = async () => {
     if (!user?.id) return;
     try {
@@ -224,7 +224,7 @@ const StudentDash = () => {
             id,
             type: "result_available",
             title: `Hasil ${r.exam_name || "ujian"} tersedia`,
-            body: `Skor: ${r.score ?? 0}% Â· ${r.correct ?? 0}/${r.total ?? 0} benar`,
+            body: `Skor: ${r.score ?? 0}% · ${r.correct ?? 0}/${r.total ?? 0} benar`,
             time: r.submitted_at ? new Date(r.submitted_at) : new Date(),
             read: ts <= seenTs || readIds.includes(id),
           };
@@ -262,7 +262,7 @@ const StudentDash = () => {
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   }, []);
 
-  /* â”€â”€ Leaderboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* ── Leaderboard ─────────────────────────────────────── */
   const [rankingFilter, setRankingFilter] = useState({ type: "TKA", subtes: "SEMUA" }); // Default to TKA for now as requested
 
   const fetchLeaderboard = async (filter = rankingFilter) => {
@@ -360,7 +360,7 @@ const StudentDash = () => {
     return () => supabase.removeChannel(channel);
   }, [rankingFilter]);
 
-  /* â”€â”€ Start exam flow â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+  /* ── Start exam flow ─────────────────────────────────── */
   const startExamFlow = async (mapel = "IPAS", mode = "tryout") => {
     if (configLoading) return;
     if (!examConfig.isActive) {
@@ -403,7 +403,7 @@ const StudentDash = () => {
 
   return (
     <Page>
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â• TOP NAV BAR â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* ══════════════ TOP NAV BAR ══════════════ */}
       <header className="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-[0_1px_12px_rgb(0,0,0,0.04)]">
         <Container>
           <div className="flex h-16 items-center justify-between gap-4">
@@ -489,7 +489,7 @@ const StudentDash = () => {
         </Container>
       </header>
 
-      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â• PAGE CONTENT â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
+      {/* ══════════════ PAGE CONTENT ══════════════ */}
       <Container className="py-5 pb-28 md:pb-8 md:py-8">
         {/* Announcement Banners */}
         {announcements.filter((a) => !dismissedAnnouncements.includes(a.id)).length > 0 && (

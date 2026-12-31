@@ -9,7 +9,7 @@ import { useAuthStore } from "../../store/authStore";
 import PageHeader from "../../components/admin/PageHeader";
 import BackupPanel from "../../components/admin/BackupPanel";
 
-/* â”€â”€ Toggle Switch Component â”€â”€ */
+/* ── Toggle Switch Component ── */
 const ToggleSwitch = ({ checked, onChange, label, description, accentColor = "indigo" }) => {
   const colorMap = {
     indigo: { on: "bg-indigo-600", dot: "bg-white" },
@@ -36,7 +36,7 @@ const ToggleSwitch = ({ checked, onChange, label, description, accentColor = "in
   );
 };
 
-/* â”€â”€ Section Card Component â”€â”€ */
+/* ── Section Card Component ── */
 const SectionCard = ({ icon, iconBg, iconColor, title, description, children, className = "" }) => (
   <div className={`rounded-3xl border border-slate-200 bg-white shadow-sm overflow-hidden ${className}`}>
     <div className="flex items-center gap-3 border-b border-slate-100 px-6 py-4 md:px-8 md:py-5">
@@ -52,7 +52,7 @@ const SectionCard = ({ icon, iconBg, iconColor, title, description, children, cl
   </div>
 );
 
-/* â”€â”€ Field Wrapper â”€â”€ */
+/* ── Field Wrapper ── */
 const Field = ({ label, hint, children }) => (
   <div>
     <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{label}</label>
@@ -222,7 +222,7 @@ const Settings = ({ onPreview }) => {
         }}
       />
 
-      {/* â•â•â• SECTION 1: IDENTITAS UJIAN â•â•â• */}
+      {/* ═══ SECTION 1: IDENTITAS UJIAN ═══ */}
       <SectionCard
         icon="fa-pen-fancy"
         iconBg="bg-indigo-50"
@@ -276,7 +276,7 @@ const Settings = ({ onPreview }) => {
         </Field>
       </SectionCard>
 
-      {/* â•â•â• SECTION 2: WAKTU & DURASI â•â•â• */}
+      {/* ═══ SECTION 2: WAKTU & DURASI ═══ */}
       <SectionCard
         icon="fa-clock"
         iconBg="bg-sky-50"
@@ -315,7 +315,7 @@ const Settings = ({ onPreview }) => {
         </div>
       </SectionCard>
 
-      {/* â•â•â• SECTION 3: PENILAIAN â•â•â• */}
+      {/* ═══ SECTION 3: PENILAIAN ═══ */}
       <SectionCard
         icon="fa-chart-line"
         iconBg="bg-emerald-50"
@@ -350,7 +350,7 @@ const Settings = ({ onPreview }) => {
         </div>
       </SectionCard>
 
-      {/* â•â•â• SECTION 4: FITUR & OPSI (Toggle Switches) â•â•â• */}
+      {/* ═══ SECTION 4: FITUR & OPSI (Toggle Switches) ═══ */}
       <SectionCard
         icon="fa-sliders-h"
         iconBg="bg-violet-50"
@@ -397,7 +397,7 @@ const Settings = ({ onPreview }) => {
         </div>
       </SectionCard>
 
-      {/* â•â•â• STATUS SUMMARY â•â•â• */}
+      {/* ═══ STATUS SUMMARY ═══ */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {[
           { label: "Status", value: config.isActive ? "Aktif" : "Nonaktif", icon: config.isActive ? "fa-check-circle" : "fa-times-circle", iconBg: config.isActive ? "bg-emerald-50" : "bg-slate-100", iconColor: config.isActive ? "text-emerald-600" : "text-slate-400" },
@@ -418,7 +418,7 @@ const Settings = ({ onPreview }) => {
         ))}
       </div>
 
-      {/* â•â•â• PREVIEW UJIAN â•â•â• */}
+      {/* ═══ PREVIEW UJIAN ═══ */}
       {onPreview && (
         <div className="rounded-3xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
           <div className="mb-3 flex items-center gap-2">
@@ -455,7 +455,7 @@ const Settings = ({ onPreview }) => {
         </div>
       )}
 
-      {/* â•â•â• SAVE BUTTON â•â•â• */}
+      {/* ═══ SAVE BUTTON ═══ */}
       <button
         onClick={handleSave}
         disabled={isSaving}
@@ -465,10 +465,10 @@ const Settings = ({ onPreview }) => {
         {isSaving ? "Menyimpan Pengaturan..." : "Simpan Semua Pengaturan"}
       </button>
 
-      {/* â•â•â• BACKUP â•â•â• */}
+      {/* ═══ BACKUP ═══ */}
       <BackupPanel />
 
-      {/* â•â•â• DANGER ZONE â•â•â• */}
+      {/* ═══ DANGER ZONE ═══ */}
       <div className="overflow-hidden rounded-3xl border-2 border-red-200 bg-red-50 p-6 md:p-8 shadow-sm">
         <div className="mb-1 flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-100">

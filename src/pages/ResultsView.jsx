@@ -167,7 +167,7 @@ const ResultsView = ({ resultId }) => {
   return (
     <Page>
       <Container ref={containerRef} className="py-6 pb-10 md:py-10">
-        {/* â”€â”€ Result Header Card â”€â”€ */}
+        {/* ── Result Header Card ── */}
         <div
           className={`relative overflow-hidden rounded-2xl shadow-sm mb-8 ${
             isKilatKuning
@@ -187,9 +187,9 @@ const ResultsView = ({ resultId }) => {
 
           <div className="relative p-8 md:p-10 text-white">
             <div className="text-center">
-              <div className="text-6xl mb-4">{isKilatKuning ? "âš¡" : isPassed ? "ðŸŽ‰" : "ðŸ“š"}</div>
+              <div className="text-6xl mb-4">{isKilatKuning ? "⚡" : isPassed ? "🎉" : "📚"}</div>
               <div className="text-3xl font-bold">
-                {isKilatKuning ? "Luar Biasa! KILAT KUNING âš¡" : isPassed ? "Selamat, Kamu Lulus!" : "Jangan Menyerah!"}
+                {isKilatKuning ? "Luar Biasa! KILAT KUNING ⚡" : isPassed ? "Selamat, Kamu Lulus!" : "Jangan Menyerah!"}
               </div>
               <div className="mt-1 text-white/70">
                 {isKilatKuning 
@@ -235,11 +235,11 @@ const ResultsView = ({ resultId }) => {
                 <i className="fas fa-calendar-check" />
                 {result.submittedAt
                   ? result.submittedAt.toLocaleString("id-ID")
-                  : "â€“"}
+                  : "–"}
               </span>
               <span className="flex items-center gap-1.5">
                 <i className="fas fa-stopwatch" />
-                Durasi: {result.duration ?? "â€“"} menit
+                Durasi: {result.duration ?? "–"} menit
               </span>
               <span className="flex items-center gap-1.5">
                 <i className="fas fa-circle-question" />
@@ -250,7 +250,7 @@ const ResultsView = ({ resultId }) => {
           </div>
         </div>
 
-        {/* â”€â”€ Action Buttons â”€â”€ */}
+        {/* ── Action Buttons ── */}
         <div className="mb-8 flex flex-col gap-3 sm:flex-row no-print">
           <button
             onClick={() => {
@@ -268,7 +268,7 @@ const ResultsView = ({ resultId }) => {
                   <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-size:11px">${idx + 1}</td>
                   <td style="padding:6px 8px;border:1px solid #e2e8f0;font-size:11px">${escapeHtml(stripped)}${stripped.length >= 120 ? "..." : ""}</td>
                   <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-size:11px">${escapeHtml(q.type)}</td>
-                  <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;color:${st.isCorrect ? "#059669" : "#dc2626"};font-size:11px">${st.isCorrect ? "âœ“ Benar" : "âœ— Salah"}</td>
+                  <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;color:${st.isCorrect ? "#059669" : "#dc2626"};font-size:11px">${st.isCorrect ? "✓ Benar" : "✗ Salah"}</td>
                 </tr>`;
               }).join("");
               printWin.document.write(`<!DOCTYPE html><html><head><title>Detail Hasil - ${escapeHtml(result.student_name)}</title>
@@ -292,7 +292,7 @@ const ResultsView = ({ resultId }) => {
               </style></head><body>
               <div class="header">
                 <h1>DETAIL HASIL UJIAN</h1>
-                <p>SDN 02 Cibadak â€” Smart CBT</p>
+                <p>SDN 02 Cibadak — Smart CBT</p>
               </div>
               <div class="info">
                 <div><div class="label">Nama</div><div class="val">${escapeHtml(result.student_name || "-")}</div></div>
@@ -306,14 +306,14 @@ const ResultsView = ({ resultId }) => {
                 <div class="big">${result.score ?? 0}</div>
                 <div>
                   <div class="meta" style="font-weight:700;color:${statusColor}">${isPassed2 ? "LULUS" : "BELUM LULUS"}</div>
-                  <div class="meta">Benar: ${result.correct}/${result.total} Â· KKM: ${pScore}</div>
+                  <div class="meta">Benar: ${result.correct}/${result.total} · KKM: ${pScore}</div>
                 </div>
               </div>
               <table>
                 <thead><tr><th>No</th><th style="text-align:left">Pertanyaan</th><th>Tipe</th><th>Status</th></tr></thead>
                 <tbody>${qRows}</tbody>
               </table>
-              <div class="footer">Dicetak pada ${new Date().toLocaleString("id-ID")} Â· Smart CBT SDN 02 Cibadak</div>
+              <div class="footer">Dicetak pada ${new Date().toLocaleString("id-ID")} · Smart CBT SDN 02 Cibadak</div>
               <script>setTimeout(()=>{window.print();},500)<\/script>
               </body></html>`);
               printWin.document.close();
@@ -348,7 +348,7 @@ const ResultsView = ({ resultId }) => {
           </button>
           <button
             onClick={() => {
-              const text = `Halo Ayah/Bunda! Saya baru saja menyelesaikan ujian *${result.examName}* di *Smart CBT SDN 02 Cibadak*.\n\n*Hasil Ujian:*\nNama: ${result.studentName}\nSkor: *${result.score}*\nStatus: *${isPassed ? "LULUS âœ“" : "BELUM LULUS"}*\n\nLihat detailnya di sini:\n${window.location.href}`;
+              const text = `Halo Ayah/Bunda! Saya baru saja menyelesaikan ujian *${result.examName}* di *Smart CBT SDN 02 Cibadak*.\n\n*Hasil Ujian:*\nNama: ${result.studentName}\nSkor: *${result.score}*\nStatus: *${isPassed ? "LULUS ✓" : "BELUM LULUS"}*\n\nLihat detailnya di sini:\n${window.location.href}`;
               window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
             }}
             className="btn btn-outline flex-1 py-3 border-emerald-500 text-emerald-700 hover:bg-emerald-50"
@@ -357,7 +357,7 @@ const ResultsView = ({ resultId }) => {
           </button>
         </div>
 
-        {/* â”€â”€ Answer Details â”€â”€ */}
+        {/* ── Answer Details ── */}
         {examConfig?.showResults !== false ? (
           <div className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900">Detail Jawaban</h2>
@@ -558,7 +558,7 @@ const ResultsView = ({ resultId }) => {
                                           ? "SALAH"
                                           : "(Belum dijawab)"}
                                     </span>
-                                    <span className="text-slate-400">Â·</span>
+                                    <span className="text-slate-400">·</span>
                                     <span className="text-slate-500">
                                       Kunci: {stmt.isTrue ? "BENAR" : "SALAH"}
                                     </span>

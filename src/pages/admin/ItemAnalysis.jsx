@@ -85,7 +85,7 @@ const ItemAnalysis = () => {
         : null;
 
       // Actual difficulty based on data
-      let actualDifficulty = "â€“";
+      let actualDifficulty = "–";
       if (difficultyIndex !== null) {
         if (difficultyIndex >= 70) actualDifficulty = "easy";
         else if (difficultyIndex >= 40) actualDifficulty = "medium";
@@ -143,7 +143,7 @@ const ItemAnalysis = () => {
     if (d === "easy") return "Mudah";
     if (d === "medium") return "Sedang";
     if (d === "hard") return "Sulit";
-    return "â€“";
+    return "–";
   };
 
   const getDifficultyBarColor = (idx) => {
@@ -196,7 +196,7 @@ const ItemAnalysis = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={[
-                  { name: "Mudah (â‰¥70%)", value: summaryStats.easy, fill: "#10b981" },
+                  { name: "Mudah (≥70%)", value: summaryStats.easy, fill: "#10b981" },
                   { name: "Sedang (40-69%)", value: summaryStats.medium, fill: "#f59e0b" },
                   { name: "Sulit (<40%)", value: summaryStats.hard, fill: "#ef4444" },
                 ]}
@@ -220,7 +220,7 @@ const ItemAnalysis = () => {
       {/* Filters */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          {/* â”€â”€ Level 1: Jenis â”€â”€ */}
+          {/* ── Level 1: Jenis ── */}
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Jenis:</span>
           <div className="inline-flex rounded-xl bg-slate-100 p-0.5">
             {[
@@ -242,7 +242,7 @@ const ItemAnalysis = () => {
             ))}
           </div>
 
-          {/* â”€â”€ Level 2: Sub-filter â”€â”€ */}
+          {/* ── Level 2: Sub-filter ── */}
           <div className="h-4 w-px bg-slate-300 mx-1" />
 
           <button
@@ -279,15 +279,15 @@ const ItemAnalysis = () => {
             </select>
           )}
 
-          {/* â”€â”€ Level â”€â”€ */}
+          {/* ── Level ── */}
           <div className="h-4 w-px bg-slate-300 mx-1" />
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Level:</span>
 
           {[
             { id: "all", label: "Semua", color: "bg-slate-100 text-slate-600 hover:bg-slate-200", active: "bg-indigo-600 text-white shadow-sm" },
-            { id: "easy", label: "ðŸŸ¢ Mudah", color: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200", active: "bg-emerald-600 text-white shadow-sm" },
-            { id: "medium", label: "ðŸŸ¡ Sedang", color: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200", active: "bg-amber-500 text-white shadow-sm" },
-            { id: "hard", label: "ðŸ”´ Sulit", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
+            { id: "easy", label: "🟢 Mudah", color: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200", active: "bg-emerald-600 text-white shadow-sm" },
+            { id: "medium", label: "🟡 Sedang", color: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200", active: "bg-amber-500 text-white shadow-sm" },
+            { id: "hard", label: "🔴 Sulit", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
           ].map((chip) => (
             <button
               key={chip.id}
@@ -360,7 +360,7 @@ const ItemAnalysis = () => {
                             : "bg-slate-100 text-slate-400"
                         }`}
                       >
-                        {q.difficultyIndex !== null ? `${q.difficultyIndex}%` : "â€“"}
+                        {q.difficultyIndex !== null ? `${q.difficultyIndex}%` : "–"}
                       </div>
                       <span className="text-[9px] font-semibold text-slate-400 uppercase">
                         P-Index
@@ -376,7 +376,7 @@ const ItemAnalysis = () => {
                         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getDifficultyColor(q.difficulty || "medium")}`}>
                           Tag: {getDifficultyLabel(q.difficulty || "medium")}
                         </span>
-                        {q.actualDifficulty !== "â€“" && q.actualDifficulty !== (q.difficulty || "medium") && (
+                        {q.actualDifficulty !== "–" && q.actualDifficulty !== (q.difficulty || "medium") && (
                           <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getDifficultyColor(q.actualDifficulty)}`}>
                             Aktual: {getDifficultyLabel(q.actualDifficulty)}
                           </span>

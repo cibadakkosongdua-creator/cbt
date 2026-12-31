@@ -250,14 +250,14 @@ const ManageResults = () => {
     <div class="score-box">
       <div class="score">${escapeHtml(r.score ?? 0)}</div>
       <div class="status">${status}</div>
-      <div style="font-size:12px;color:#64748b;margin-top:8px">KKM: ${escapeHtml(pScore)} Â· Grade: ${getGradeText(r.score ?? 0)}</div>
+      <div style="font-size:12px;color:#64748b;margin-top:8px">KKM: ${escapeHtml(pScore)} · Grade: ${getGradeText(r.score ?? 0)}</div>
     </div>
     <div class="stats">
       <div class="stat"><div class="num" style="color:#059669">${escapeHtml(r.correct ?? 0)}</div><div class="label">Benar</div></div>
       <div class="stat"><div class="num" style="color:#dc2626">${escapeHtml((r.total ?? 0) - (r.correct ?? 0))}</div><div class="label">Salah</div></div>
       <div class="stat"><div class="num" style="color:#4f46e5">${escapeHtml(r.duration ?? "-")} Menit</div><div class="label">Durasi</div></div>
     </div>
-    <div class="footer">Dicetak pada ${new Date().toLocaleString("id-ID")} Â· Smart CBT SDN 02 Cibadak</div>
+    <div class="footer">Dicetak pada ${new Date().toLocaleString("id-ID")} · Smart CBT SDN 02 Cibadak</div>
     <div style="text-align:center;font-size:8px;color:#94a3b8;margin-top:4px">Ref: ${escapeHtml(r.id)}</div>
     <script>setTimeout(()=>{window.print();},400)<\/script>
     </body></html>`);
@@ -307,7 +307,7 @@ const ManageResults = () => {
       @media print{body{padding:12px}}
     </style></head><body>
     <h1>REKAP HASIL UJIAN</h1>
-    <div class="sub">SDN 02 Cibadak â€” Smart CBT Â· Dicetak ${new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</div>
+    <div class="sub">SDN 02 Cibadak — Smart CBT · Dicetak ${new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" })}</div>
     <div class="summary">
       <div><div class="num">${filteredResults.length}</div><div class="label">Peserta</div></div>
       <div><div class="num" style="color:#4f46e5">${avg}%</div><div class="label">Rata-rata</div></div>
@@ -320,7 +320,7 @@ const ManageResults = () => {
       </tr></thead>
       <tbody>${rows}</tbody>
     </table>
-    <div class="footer">Dicetak pada ${new Date().toLocaleString("id-ID")} Â· Smart CBT SDN 02 Cibadak</div>
+    <div class="footer">Dicetak pada ${new Date().toLocaleString("id-ID")} · Smart CBT SDN 02 Cibadak</div>
     <script>setTimeout(()=>{window.print();},400)<\/script>
     </body></html>`);
     printWin.document.close();
@@ -484,12 +484,12 @@ const ManageResults = () => {
 
             <div className="h-4 w-px bg-slate-200 mx-1" />
 
-            {/* â”€â”€ Status â”€â”€ */}
+            {/* ── Status ── */}
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Status:</span>
             {[
               { id: "all", label: "Semua", color: "bg-slate-100 text-slate-600 hover:bg-slate-200", active: "bg-indigo-600 text-white shadow-sm" },
-              { id: "pass", label: "âœ“ Lulus", color: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200", active: "bg-emerald-600 text-white shadow-sm" },
-              { id: "fail", label: "âœ— Gagal", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
+              { id: "pass", label: "✓ Lulus", color: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200", active: "bg-emerald-600 text-white shadow-sm" },
+              { id: "fail", label: "✗ Gagal", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -502,7 +502,7 @@ const ManageResults = () => {
               </button>
             ))}
 
-            {/* â”€â”€ Jenis (2-level toggle) â”€â”€ */}
+            {/* ── Jenis (2-level toggle) ── */}
             <div className="h-4 w-px bg-slate-200 mx-1" />
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Jenis:</span>
             <div className="inline-flex rounded-xl bg-slate-100 p-0.5">
@@ -559,13 +559,13 @@ const ManageResults = () => {
               </select>
             )}
 
-            {/* â”€â”€ Mode â”€â”€ */}
+            {/* ── Mode ── */}
             <div className="h-4 w-px bg-slate-200 mx-1" />
             <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Mode:</span>
             {[
               { id: "all", label: "Semua", color: "bg-slate-100 text-slate-600 hover:bg-slate-200", active: "bg-indigo-600 text-white shadow-sm" },
-              { id: "tryout", label: "â± Tryout", color: "bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200", active: "bg-violet-600 text-white shadow-sm" },
-              { id: "latihan", label: "ðŸ‹ Latihan", color: "bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200", active: "bg-violet-600 text-white shadow-sm" },
+              { id: "tryout", label: "⏱ Tryout", color: "bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200", active: "bg-violet-600 text-white shadow-sm" },
+              { id: "latihan", label: "🏋 Latihan", color: "bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200", active: "bg-violet-600 text-white shadow-sm" },
             ].map((chip) => (
               <button
                 key={chip.id}
@@ -700,7 +700,7 @@ const ManageResults = () => {
                                 </td>
                                 <td className="px-3 py-2.5">
                                   <span className="inline-flex items-center rounded-full border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                                    {r.kelas || "â€“"}
+                                    {r.kelas || "–"}
                                   </span>
                                 </td>
                                 <td
@@ -956,7 +956,7 @@ const ManageResults = () => {
                           const subset = rows.filter(r => (r.subtes || "literasi") === s);
                           return subset.length
                             ? Math.round(subset.reduce((a, r) => a + (r.score || 0), 0) / subset.length)
-                            : "â€“";
+                            : "–";
                         });
 
                         return (

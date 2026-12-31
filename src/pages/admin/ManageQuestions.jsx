@@ -841,7 +841,7 @@ ${schemaExample}`;
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          {/* â”€â”€ Level 1: Jenis â”€â”€ */}
+          {/* ── Level 1: Jenis ── */}
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Jenis:</span>
           <div className="inline-flex rounded-xl bg-slate-100 p-0.5">
             {[
@@ -867,7 +867,7 @@ ${schemaExample}`;
             ))}
           </div>
 
-          {/* â”€â”€ Level 2: Sub-filter â”€â”€ */}
+          {/* ── Level 2: Sub-filter ── */}
           <div className="h-4 w-px bg-slate-300 mx-1" />
 
           <button
@@ -908,15 +908,15 @@ ${schemaExample}`;
             </select>
           )}
 
-          {/* â”€â”€ Tingkat Kesulitan â”€â”€ */}
+          {/* ── Tingkat Kesulitan ── */}
           <div className="h-4 w-px bg-slate-300 mx-1" />
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Level:</span>
 
           {[
             { id: "all", label: "Semua", color: "bg-slate-100 text-slate-600 hover:bg-slate-200", active: "bg-indigo-600 text-white shadow-sm" },
-            { id: "easy", label: "ðŸŸ¢ Mudah", color: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200", active: "bg-emerald-600 text-white shadow-sm" },
-            { id: "medium", label: "ðŸŸ¡ Sedang", color: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200", active: "bg-amber-500 text-white shadow-sm" },
-            { id: "hard", label: "ðŸ”´ Sulit", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
+            { id: "easy", label: "🟢 Mudah", color: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200", active: "bg-emerald-600 text-white shadow-sm" },
+            { id: "medium", label: "🟡 Sedang", color: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200", active: "bg-amber-500 text-white shadow-sm" },
+            { id: "hard", label: "🔴 Sulit", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
           ].map((chip) => (
             <button
               key={chip.id}
@@ -1204,7 +1204,7 @@ ${schemaExample}`;
                         dangerouslySetInnerHTML={{ __html: typeof opt === 'object' && opt !== null ? (opt.text || opt.label || "") : String(opt || "") }}
                       />
                       {previewQuestion.answer === idx && (
-                        <span className="ml-2 font-bold shrink-0">âœ“ Kunci</span>
+                        <span className="ml-2 font-bold shrink-0">✓ Kunci</span>
                       )}
                     </div>
                   ))}
@@ -1230,7 +1230,7 @@ ${schemaExample}`;
                       />
                       {Array.isArray(previewQuestion.answer) &&
                         previewQuestion.answer.includes(idx) && (
-                          <span className="ml-2 font-bold shrink-0">âœ“</span>
+                          <span className="ml-2 font-bold shrink-0">✓</span>
                         )}
                     </div>
                   ))}
