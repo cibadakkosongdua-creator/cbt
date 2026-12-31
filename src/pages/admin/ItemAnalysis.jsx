@@ -85,7 +85,7 @@ const ItemAnalysis = () => {
         : null;
 
       // Actual difficulty based on data
-      let actualDifficulty = "–";
+      let actualDifficulty = "â€“";
       if (difficultyIndex !== null) {
         if (difficultyIndex >= 70) actualDifficulty = "easy";
         else if (difficultyIndex >= 40) actualDifficulty = "medium";
@@ -133,7 +133,7 @@ const ItemAnalysis = () => {
   }, [analysis, questions.length]);
 
   const getDifficultyColor = (d) => {
-    if (d === "easy") return "bg-green-50 text-green-700 border-green-200";
+    if (d === "easy") return "bg-emerald-50 text-emerald-700 border-emerald-200";
     if (d === "medium") return "bg-amber-50 text-amber-700 border-amber-200";
     if (d === "hard") return "bg-red-50 text-red-700 border-red-200";
     return "bg-slate-50 text-slate-500 border-slate-200";
@@ -143,7 +143,7 @@ const ItemAnalysis = () => {
     if (d === "easy") return "Mudah";
     if (d === "medium") return "Sedang";
     if (d === "hard") return "Sulit";
-    return "–";
+    return "â€“";
   };
 
   const getDifficultyBarColor = (idx) => {
@@ -167,7 +167,7 @@ const ItemAnalysis = () => {
           { label: "Total Soal", value: summaryStats.total, icon: "fa-book", color: "text-indigo-600", bg: "bg-indigo-50" },
           { label: "Punya Data", value: summaryStats.answered, icon: "fa-chart-simple", color: "text-blue-600", bg: "bg-blue-50" },
           { label: "Rata-rata P", value: `${summaryStats.avgDifficulty}%`, icon: "fa-percent", color: "text-violet-600", bg: "bg-violet-50" },
-          { label: "Mudah", value: summaryStats.easy, icon: "fa-face-smile", color: "text-green-600", bg: "bg-green-50" },
+          { label: "Mudah", value: summaryStats.easy, icon: "fa-face-smile", color: "text-emerald-600", bg: "bg-emerald-50" },
           { label: "Sedang", value: summaryStats.medium, icon: "fa-face-meh", color: "text-amber-600", bg: "bg-amber-50" },
           { label: "Sulit", value: summaryStats.hard, icon: "fa-face-frown", color: "text-red-600", bg: "bg-red-50" },
         ].map((s) => (
@@ -196,7 +196,7 @@ const ItemAnalysis = () => {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={[
-                  { name: "Mudah (≥70%)", value: summaryStats.easy, fill: "#10b981" },
+                  { name: "Mudah (â‰¥70%)", value: summaryStats.easy, fill: "#10b981" },
                   { name: "Sedang (40-69%)", value: summaryStats.medium, fill: "#f59e0b" },
                   { name: "Sulit (<40%)", value: summaryStats.hard, fill: "#ef4444" },
                 ]}
@@ -220,7 +220,7 @@ const ItemAnalysis = () => {
       {/* Filters */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center gap-2">
-          {/* ── Level 1: Jenis ── */}
+          {/* â”€â”€ Level 1: Jenis â”€â”€ */}
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Jenis:</span>
           <div className="inline-flex rounded-xl bg-slate-100 p-0.5">
             {[
@@ -242,7 +242,7 @@ const ItemAnalysis = () => {
             ))}
           </div>
 
-          {/* ── Level 2: Sub-filter ── */}
+          {/* â”€â”€ Level 2: Sub-filter â”€â”€ */}
           <div className="h-4 w-px bg-slate-300 mx-1" />
 
           <button
@@ -279,15 +279,15 @@ const ItemAnalysis = () => {
             </select>
           )}
 
-          {/* ── Level ── */}
+          {/* â”€â”€ Level â”€â”€ */}
           <div className="h-4 w-px bg-slate-300 mx-1" />
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Level:</span>
 
           {[
             { id: "all", label: "Semua", color: "bg-slate-100 text-slate-600 hover:bg-slate-200", active: "bg-indigo-600 text-white shadow-sm" },
-            { id: "easy", label: "🟢 Mudah", color: "bg-green-50 text-green-700 hover:bg-green-100 border border-green-200", active: "bg-green-600 text-white shadow-sm" },
-            { id: "medium", label: "🟡 Sedang", color: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200", active: "bg-amber-500 text-white shadow-sm" },
-            { id: "hard", label: "🔴 Sulit", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
+            { id: "easy", label: "ðŸŸ¢ Mudah", color: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200", active: "bg-emerald-600 text-white shadow-sm" },
+            { id: "medium", label: "ðŸŸ¡ Sedang", color: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200", active: "bg-amber-500 text-white shadow-sm" },
+            { id: "hard", label: "ðŸ”´ Sulit", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
           ].map((chip) => (
             <button
               key={chip.id}
@@ -353,14 +353,14 @@ const ItemAnalysis = () => {
                         className={`flex h-12 w-12 items-center justify-center rounded-xl text-sm font-bold ${
                           q.difficultyIndex !== null
                             ? q.difficultyIndex >= 70
-                              ? "bg-green-100 text-green-700"
+                              ? "bg-emerald-100 text-emerald-700"
                               : q.difficultyIndex >= 40
                                 ? "bg-amber-100 text-amber-700"
                                 : "bg-red-100 text-red-700"
                             : "bg-slate-100 text-slate-400"
                         }`}
                       >
-                        {q.difficultyIndex !== null ? `${q.difficultyIndex}%` : "–"}
+                        {q.difficultyIndex !== null ? `${q.difficultyIndex}%` : "â€“"}
                       </div>
                       <span className="text-[9px] font-semibold text-slate-400 uppercase">
                         P-Index
@@ -376,7 +376,7 @@ const ItemAnalysis = () => {
                         <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getDifficultyColor(q.difficulty || "medium")}`}>
                           Tag: {getDifficultyLabel(q.difficulty || "medium")}
                         </span>
-                        {q.actualDifficulty !== "–" && q.actualDifficulty !== (q.difficulty || "medium") && (
+                        {q.actualDifficulty !== "â€“" && q.actualDifficulty !== (q.difficulty || "medium") && (
                           <span className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getDifficultyColor(q.actualDifficulty)}`}>
                             Aktual: {getDifficultyLabel(q.actualDifficulty)}
                           </span>
@@ -467,7 +467,7 @@ const ItemAnalysis = () => {
                               return (
                                 <div key={idx} className="flex items-center gap-3">
                                   <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                                    isCorrect ? "bg-green-500 text-white" : "bg-slate-100 text-slate-500"
+                                    isCorrect ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-500"
                                   }`}>
                                     {String.fromCharCode(65 + idx)}
                                   </div>
@@ -483,7 +483,7 @@ const ItemAnalysis = () => {
                                     </div>
                                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                                       <div
-                                        className={`h-full rounded-full transition-all duration-500 ${isCorrect ? "bg-green-500" : "bg-slate-300"}`}
+                                        className={`h-full rounded-full transition-all duration-500 ${isCorrect ? "bg-emerald-500" : "bg-slate-300"}`}
                                         style={{ width: `${pct}%` }}
                                       />
                                     </div>
@@ -501,9 +501,9 @@ const ItemAnalysis = () => {
                           <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Dijawab</div>
                           <div className="text-lg font-bold text-slate-900">{q.totalAnswered}</div>
                         </div>
-                        <div className="rounded-xl border border-green-200 bg-green-50 p-3 text-center">
-                          <div className="text-[10px] font-semibold uppercase tracking-wider text-green-500">Benar</div>
-                          <div className="text-lg font-bold text-green-700">{q.correctCount}</div>
+                        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-500">Benar</div>
+                          <div className="text-lg font-bold text-emerald-700">{q.correctCount}</div>
                         </div>
                         <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-center">
                           <div className="text-[10px] font-semibold uppercase tracking-wider text-red-500">Salah</div>

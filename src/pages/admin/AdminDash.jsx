@@ -18,7 +18,7 @@ import CommandPalette from "../../ui/CommandPalette";
 import { DEFAULT_EXAM_CONFIG, normalizeSettings, normalizeResult } from "../../lib/examConfig";
 import { motion, AnimatePresence } from "framer-motion";
 
-/* ── Notification helpers ── */
+/* â”€â”€ Notification helpers â”€â”€ */
 const NOTIF_SEEN_KEY = "cbt_admin_notif_seen_ids";
 const NOTIF_TS_KEY = "cbt_admin_notif_seen_ts";
 
@@ -139,7 +139,7 @@ const AdminDash = () => {
   const tourSteps = [
     {
       target: ".tour-dashboard",
-      content: "👋 Selamat datang di Admin Console! Ini adalah Menu Utama untuk memantau data ujian.",
+      content: "ðŸ‘‹ Selamat datang di Admin Console! Ini adalah Menu Utama untuk memantau data ujian.",
       disableBeacon: true,
       placement: "right"
     },
@@ -160,7 +160,7 @@ const AdminDash = () => {
     },
     {
       target: ".tour-cmd",
-      content: "Pencarian super cepat (Command Palette). Tekan ⌘K di mana saja untuk mencari siswa atau soal.",
+      content: "Pencarian super cepat (Command Palette). Tekan âŒ˜K di mana saja untuk mencari siswa atau soal.",
       placement: "bottom"
     }
   ];
@@ -287,7 +287,7 @@ const AdminDash = () => {
             id,
             type: "exam_submit",
             title: `${r.student_name || "Siswa"} selesai ujian`,
-            body: `Skor: ${r.score ?? 0}% · ${r.correct ?? 0}/${r.total ?? 0} benar · ${getSubtesLabel(r.subtes || "literasi")}`,
+            body: `Skor: ${r.score ?? 0}% Â· ${r.correct ?? 0}/${r.total ?? 0} benar Â· ${getSubtesLabel(r.subtes || "literasi")}`,
             time: r.submitted_at ? new Date(r.submitted_at) : new Date(),
             read: ts <= seenTs || readIds.includes(id),
           };
@@ -308,7 +308,7 @@ const AdminDash = () => {
     }
   };
 
-  // Sessions monitoring — generate start & tab-switch notifications
+  // Sessions monitoring â€” generate start & tab-switch notifications
   const fetchSessions = async () => {
     try {
       const { data, error } = await supabase.from("sessions").select("*, students(photo_url, active_border)");
@@ -327,9 +327,9 @@ const AdminDash = () => {
           id: `session:${s.id}`,
           type: "exam_start",
           title: `${s.student_name || "Siswa"} sedang ujian`,
-          body: `Kelas ${s.kelas || "–"} · Soal ${(s.current_index || 0) + 1}/${s.total_questions || "?"} · ${getSubtesLabel(s.subtes || "literasi")}`,
+          body: `Kelas ${s.kelas || "â€“"} Â· Soal ${(s.current_index || 0) + 1}/${s.total_questions || "?"} Â· ${getSubtesLabel(s.subtes || "literasi")}`,
           time: new Date(),
-          read: true, // sessions are "always read" — just informational
+          read: true, // sessions are "always read" â€” just informational
         };
       });
 
@@ -476,7 +476,7 @@ const AdminDash = () => {
 
   return (
     <div className="flex min-h-screen bg-slate-50">
-      {/* ── Desktop Sidebar ── */}
+      {/* â”€â”€ Desktop Sidebar â”€â”€ */}
       <aside
         className={`hidden md:flex md:flex-col md:sticky md:top-0 md:h-screen bg-white border-r border-slate-200 transition-all duration-300 z-40 shadow-[1px_0_12px_rgb(0,0,0,0.02)] ${
           sidebarCollapsed ? "w-[80px]" : "w-[260px]"
@@ -657,7 +657,7 @@ const AdminDash = () => {
         </div>
       </aside>
 
-      {/* ── Main content ── */}
+      {/* â”€â”€ Main content â”€â”€ */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <div className="sticky top-0 z-30 flex h-14 shrink-0 items-center border-b border-slate-200/80 bg-white px-4 md:px-6 shadow-[0_1px_12px_rgb(0,0,0,0.03)]">
@@ -700,7 +700,7 @@ const AdminDash = () => {
                         {admin.name.charAt(0)}
                       </div>
                     )}
-                    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 border-2 border-white rounded-full"></span>
+                    <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
                     
                     {/* Tooltip */}
                     <div className="absolute top-10 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition pointer-events-none whitespace-nowrap bg-slate-800 text-white text-[10px] px-2 py-1 rounded-md shadow-lg font-medium z-50">
@@ -786,7 +786,7 @@ const AdminDash = () => {
         </main>
       </div>
 
-      {/* ── Mobile drawer ── */}
+      {/* â”€â”€ Mobile drawer â”€â”€ */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div
@@ -857,7 +857,7 @@ const AdminDash = () => {
               </nav>
             </div>
 
-          {/* Mobile footer — light theme */}
+          {/* Mobile footer â€” light theme */}
           <div className="shrink-0 border-t border-slate-100 bg-slate-50 px-3 py-3">
             <div className="flex items-center gap-3 rounded-xl px-2 py-2">
               {user?.photoURL ? (
@@ -894,7 +894,7 @@ const AdminDash = () => {
         </div>
       )}
 
-      {/* Mobile dock — only essential items, rest accessible via drawer */}
+      {/* Mobile dock â€” only essential items, rest accessible via drawer */}
       <MobileDock
         items={menuItems.map((m) => ({
           id: m.id,

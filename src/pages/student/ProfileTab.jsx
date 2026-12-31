@@ -238,7 +238,13 @@ const ProfileTab = ({ user, history = [], examConfig = {} }) => {
                             </div>
                           )}
                         </button>
-                        {/* Tooltip on hover */}
+                        {/* Touch-friendly label below locked avatar */}
+                        {!unlocked && (
+                          <div className="mt-1 truncate text-center text-[9px] font-semibold text-white/70 sm:hidden">
+                            {badge?.title || "Terkunci"}
+                          </div>
+                        )}
+                        {/* Tooltip on hover (desktop) */}
                         <div className="pointer-events-none absolute -bottom-2 left-1/2 z-[100] w-32 -translate-x-1/2 translate-y-full rounded-xl bg-slate-900/95 p-2 text-center text-[9px] font-bold text-white opacity-0 shadow-xl transition-all group-hover:translate-y-2 group-hover:opacity-100">
                           <div className="mb-1 text-indigo-300">{item.title}</div>
                           {unlocked ? (
@@ -283,7 +289,13 @@ const ProfileTab = ({ user, history = [], examConfig = {} }) => {
                             )}
                           </div>
                         </button>
-                        {/* Tooltip on hover */}
+                        {/* Touch-friendly label below locked avatar */}
+                        {!unlocked && (
+                          <div className="mt-1 truncate text-center text-[9px] font-semibold text-white/70 sm:hidden">
+                            {badge?.title || "Terkunci"}
+                          </div>
+                        )}
+                        {/* Tooltip on hover (desktop) */}
                         <div className="pointer-events-none absolute -bottom-2 left-1/2 z-[100] w-36 -translate-x-1/2 translate-y-full rounded-xl bg-slate-900/95 p-2 text-center text-[9px] font-bold text-white opacity-0 shadow-xl transition-all group-hover:translate-y-2 group-hover:opacity-100">
                           {unlocked ? (
                             <div className="text-emerald-400">Tersedia untuk digunakan</div>

@@ -455,7 +455,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
 
   const getDifficultyColor = (difficulty) => {
     const colors = {
-      easy: "bg-green-50 text-green-700 border border-green-200",
+      easy: "bg-emerald-50 text-emerald-700 border border-emerald-200",
       medium: "bg-amber-50 text-amber-700 border border-amber-200",
       hard: "bg-red-50 text-red-700 border border-red-200",
     };
@@ -711,7 +711,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          {/* ── Level 1: Jenis ── */}
+          {/* â”€â”€ Level 1: Jenis â”€â”€ */}
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Jenis:</span>
           <div className="inline-flex rounded-xl bg-slate-100 p-0.5">
             {[
@@ -737,7 +737,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
             ))}
           </div>
 
-          {/* ── Level 2: Sub-filter ── */}
+          {/* â”€â”€ Level 2: Sub-filter â”€â”€ */}
           <div className="h-4 w-px bg-slate-300 mx-1" />
 
           <button
@@ -778,15 +778,15 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
             </select>
           )}
 
-          {/* ── Tingkat Kesulitan ── */}
+          {/* â”€â”€ Tingkat Kesulitan â”€â”€ */}
           <div className="h-4 w-px bg-slate-300 mx-1" />
           <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mr-1">Level:</span>
 
           {[
             { id: "all", label: "Semua", color: "bg-slate-100 text-slate-600 hover:bg-slate-200", active: "bg-indigo-600 text-white shadow-sm" },
-            { id: "easy", label: "🟢 Mudah", color: "bg-green-50 text-green-700 hover:bg-green-100 border border-green-200", active: "bg-green-600 text-white shadow-sm" },
-            { id: "medium", label: "🟡 Sedang", color: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200", active: "bg-amber-500 text-white shadow-sm" },
-            { id: "hard", label: "🔴 Sulit", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
+            { id: "easy", label: "ðŸŸ¢ Mudah", color: "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200", active: "bg-emerald-600 text-white shadow-sm" },
+            { id: "medium", label: "ðŸŸ¡ Sedang", color: "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200", active: "bg-amber-500 text-white shadow-sm" },
+            { id: "hard", label: "ðŸ”´ Sulit", color: "bg-red-50 text-red-700 hover:bg-red-100 border border-red-200", active: "bg-red-600 text-white shadow-sm" },
           ].map((chip) => (
             <button
               key={chip.id}
@@ -1064,7 +1064,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
                       key={idx}
                       className={`flex items-center gap-3 rounded-lg border-2 p-3 text-sm font-medium ${
                         previewQuestion.answer === idx
-                          ? "border-green-400 bg-green-50 text-green-800"
+                          ? "border-emerald-400 bg-emerald-50 text-emerald-800"
                           : "border-slate-200 bg-slate-50 text-slate-700"
                       }`}
                     >
@@ -1074,7 +1074,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
                         dangerouslySetInnerHTML={{ __html: typeof opt === 'object' && opt !== null ? (opt.text || opt.label || "") : String(opt || "") }}
                       />
                       {previewQuestion.answer === idx && (
-                        <span className="ml-2 font-bold shrink-0">✓ Kunci</span>
+                        <span className="ml-2 font-bold shrink-0">âœ“ Kunci</span>
                       )}
                     </div>
                   ))}
@@ -1089,7 +1089,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
                       className={`flex items-center gap-3 rounded-lg border-2 p-3 text-sm font-medium ${
                         Array.isArray(previewQuestion.answer) &&
                         previewQuestion.answer.includes(idx)
-                          ? "border-green-400 bg-green-50 text-green-800"
+                          ? "border-emerald-400 bg-emerald-50 text-emerald-800"
                           : "border-slate-200 bg-slate-50 text-slate-700"
                       }`}
                     >
@@ -1100,7 +1100,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
                       />
                       {Array.isArray(previewQuestion.answer) &&
                         previewQuestion.answer.includes(idx) && (
-                          <span className="ml-2 font-bold shrink-0">✓</span>
+                          <span className="ml-2 font-bold shrink-0">âœ“</span>
                         )}
                     </div>
                   ))}
@@ -1108,11 +1108,11 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
               )}
 
               {previewQuestion.type === "ISIAN" && (
-                <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-                  <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-green-600">
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                  <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-emerald-600">
                     Kunci Jawaban
                   </p>
-                  <p className="text-sm font-semibold text-green-800">
+                  <p className="text-sm font-semibold text-emerald-800">
                     {previewQuestion.answer}
                   </p>
                 </div>
@@ -1147,7 +1147,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
                       <div className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                         Pernyataan
                       </div>
-                      <div className="px-2 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-green-600">
+                      <div className="px-2 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-emerald-600">
                         Benar
                       </div>
                       <div className="px-2 py-2.5 text-center text-xs font-semibold uppercase tracking-wider text-red-500">
@@ -1159,7 +1159,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
                       <div
                         key={idx}
                         className={`grid grid-cols-[1fr_88px_88px] border-b border-slate-100 last:border-0 ${
-                          stmt.isTrue ? "bg-green-50/60" : "bg-red-50"
+                          stmt.isTrue ? "bg-emerald-50/60" : "bg-red-50"
                         }`}
                       >
                         {/* Teks */}
@@ -1177,7 +1177,7 @@ Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) d
                           <div
                             className={`flex h-7 w-7 items-center justify-center rounded-full border-2 ${
                               stmt.isTrue
-                                ? "border-green-500 bg-green-500 shadow-sm shadow-green-200"
+                                ? "border-emerald-500 bg-emerald-500 shadow-sm shadow-emerald-200"
                                 : "border-slate-200 bg-white"
                             }`}
                           >

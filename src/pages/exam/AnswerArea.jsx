@@ -132,7 +132,7 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base", war
     );
   }
 
-  /* ── ISIAN — Free text ── */
+  /* â”€â”€ ISIAN â€” Free text â”€â”€ */
   if (currentQ.type === "ISIAN") {
     return (
       <textarea
@@ -145,7 +145,7 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base", war
     );
   }
 
-  /* ── JODOH — Interactive Matching (Dropdown per item) ── */
+  /* â”€â”€ JODOH â€” Interactive Matching (Dropdown per item) â”€â”€ */
   if (currentQ.type === "JODOH") {
     const userMap = answers[currentQ.id] && typeof answers[currentQ.id] === "object"
       ? answers[currentQ.id]
@@ -224,7 +224,7 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base", war
     );
   }
 
-  /* ── BS — Benar / Salah ── */
+  /* â”€â”€ BS â€” Benar / Salah â”€â”€ */
   if (currentQ.type === "BS") {
     const setBSAnswer = (idx, value) => {
       playSound("pop");
@@ -276,7 +276,7 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base", war
                     onClick={() => setBSAnswer(idx, true)}
                     className={`flex h-9 w-9 items-center justify-center rounded-xl border-2 transition-all ${
                       isBenar
-                        ? "border-emerald-500 bg-gradient-to-br from-emerald-400 to-green-500 shadow-md shadow-emerald-200"
+                        ? "border-emerald-500 bg-gradient-to-br from-emerald-400 to-emerald-500 shadow-md shadow-emerald-200"
                         : "border-slate-200 bg-white hover:border-emerald-300"
                     }`}
                     title="Benar"

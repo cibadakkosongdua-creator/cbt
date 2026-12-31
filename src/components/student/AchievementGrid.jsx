@@ -104,12 +104,17 @@ const AchievementGrid = ({ history, examConfig }) => {
                   <div className="absolute top-full left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1 rotate-45 bg-slate-900" />
                 </div>
               </div>
-              <div
-                className={`text-[10px] font-black leading-tight uppercase tracking-tight ${
-                  b.earned ? "text-slate-800" : "text-slate-400"
-                }`}
-              >
-                {b.title}
+              <div className="space-y-0.5">
+                <div
+                  className={`text-[11px] font-black leading-tight uppercase tracking-tight ${
+                    b.earned ? "text-slate-800" : "text-slate-400"
+                  }`}
+                >
+                  {b.title}
+                </div>
+                <div className="text-[10px] leading-snug text-slate-400 sm:hidden">
+                  {b.desc}
+                </div>
               </div>
             </div>
           );

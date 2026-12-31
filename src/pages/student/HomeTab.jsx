@@ -249,29 +249,6 @@ const HomeTab = ({
                 <span className={`h-1.5 w-1.5 rounded-full ${examConfig?.isActive ? "bg-emerald-400 animate-pulse" : "bg-white/40"}`} />
                 {examConfig?.isActive ? "Ujian Aktif" : "Ujian Nonaktif"}
               </span>
-
-              {/* COUNTDOWN TIMER */}
-              {countdown && (
-                <div className={`flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-black tracking-wider uppercase ${
-                  countdown.type === "start" 
-                    ? "bg-amber-400 text-amber-950 animate-pulse" 
-                    : "bg-red-500 text-white"
-                }`}>
-                  <i className="fas fa-clock text-[10px]" />
-                  <span>
-                    {countdown.type === "start" ? "Mulai Dalam: " : "Berakhir Dalam: "}
-                    {(() => {
-                      const t = formatCountdown(countdown.diff);
-                      const parts = [];
-                      if (t.days > 0) parts.push(`${t.days}h`);
-                      if (t.hours > 0 || t.days > 0) parts.push(`${String(t.hours).padStart(2, '0')}j`);
-                      parts.push(`${String(t.mins).padStart(2, '0')}m`);
-                      parts.push(`${String(t.secs).padStart(2, '0')}s`);
-                      return parts.join(" ");
-                    })()}
-                  </span>
-                </div>
-              )}
             </div>
 
             <h2 className="text-xl font-black text-white">

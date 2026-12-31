@@ -67,7 +67,7 @@ const LiveMonitor = () => {
     return "online";
   };
 
-  // ─── Derived stats ──────────────────────────────────────
+  // â”€â”€â”€ Derived stats â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const stats = useMemo(() => {
     let online = 0,
       idle = 0,
@@ -98,7 +98,7 @@ const LiveMonitor = () => {
     return sessions.filter((s) => s.kelas === kelasFilter);
   }, [sessions, kelasFilter]);
 
-  // ─── Actions ────────────────────────────────────────────
+  // â”€â”€â”€ Actions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleAddTime = async (session) => {
     const { value: minutes, isConfirmed } = await Swal.fire({
       title: "Tambah Waktu Ujian",
@@ -299,7 +299,7 @@ const LiveMonitor = () => {
         }
       />
 
-      {/* ══════ LIVE STATS STRIP ══════ */}
+      {/* â•â•â•â•â•â• LIVE STATS STRIP â•â•â•â•â•â• */}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatPill
           icon="fa-circle-dot"
@@ -328,7 +328,7 @@ const LiveMonitor = () => {
         />
       </div>
 
-      {/* ══════ CLASS FILTER ══════ */}
+      {/* â•â•â•â•â•â• CLASS FILTER â•â•â•â•â•â• */}
       {classOptions.length > 1 && (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-widest text-slate-400">
@@ -360,7 +360,7 @@ const LiveMonitor = () => {
         </div>
       )}
 
-      {/* ══════ CONTENT ══════ */}
+      {/* â•â•â•â•â•â• CONTENT â•â•â•â•â•â• */}
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[...Array(3)].map((_, i) => (
@@ -415,7 +415,7 @@ const LiveMonitor = () => {
                 )}
 
                 <div className={`p-5 ${isOffline ? "pt-8" : ""}`}>
-                  {/* ─── Identity Row ─── */}
+                  {/* â”€â”€â”€ Identity Row â”€â”€â”€ */}
                   <div className="mb-4 flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-2 ring-slate-50 transition-transform hover:scale-105">
@@ -433,7 +433,7 @@ const LiveMonitor = () => {
                             className="font-bold text-slate-900 leading-tight truncate text-sm sm:text-base"
                             title={s.student_name}
                           >
-                            {s.student_name || "–"}
+                            {s.student_name || "â€“"}
                           </div>
                           {isOffline ? (
                             <span className="flex h-2 w-2 shrink-0 rounded-full bg-slate-400" />
@@ -444,8 +444,8 @@ const LiveMonitor = () => {
                           )}
                         </div>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400">
-                          <span className="font-medium">Kelas {s.kelas || "–"}</span>
-                          <span className="text-slate-300">•</span>
+                          <span className="font-medium">Kelas {s.kelas || "â€“"}</span>
+                          <span className="text-slate-300">â€¢</span>
                           <span className={idleSec > 30 ? "text-amber-600 font-semibold" : ""}>
                             Diam: {fmtIdleTime(idleSec)}
                           </span>
@@ -484,7 +484,7 @@ const LiveMonitor = () => {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-tight ${
                           s.mode === "latihan"
-                            ? "bg-green-50 text-green-700 border border-green-100"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-100"
                             : "bg-indigo-50 text-indigo-700 border border-indigo-100"
                         }`}
                       >
@@ -493,7 +493,7 @@ const LiveMonitor = () => {
                     </div>
                   </div>
 
-                  {/* ─── Progress ─── */}
+                  {/* â”€â”€â”€ Progress â”€â”€â”€ */}
                   <div className="mb-1 flex justify-between text-xs font-semibold text-slate-500">
                     <span>Soal {(s.current_index || 0) + 1} / {s.total_questions || "?"}</span>
                     <span>{progress}%</span>
@@ -505,7 +505,7 @@ const LiveMonitor = () => {
                     />
                   </div>
 
-                  {/* ─── Timer ─── */}
+                  {/* â”€â”€â”€ Timer â”€â”€â”€ */}
                   {s.mode !== "latihan" && (
                     <div
                       className={`mt-3 flex items-center gap-1.5 text-xs font-bold tabular-nums ${
@@ -517,7 +517,7 @@ const LiveMonitor = () => {
                     </div>
                   )}
 
-                  {/* ─── Remote Actions ─── */}
+                  {/* â”€â”€â”€ Remote Actions â”€â”€â”€ */}
                   <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
                     {s.force_submit ? (
                       <div className="flex-1 flex items-center gap-2 text-[10px] sm:text-[11px] font-bold text-red-500 bg-red-50 px-3 py-2 rounded-xl border border-red-100">
@@ -575,7 +575,7 @@ const LiveMonitor = () => {
   );
 };
 
-/* ═══════════ Stat Pill ═══════════ */
+/* â•â•â•â•â•â•â•â•â•â•â• Stat Pill â•â•â•â•â•â•â•â•â•â•â• */
 const TONE_MAP = {
   emerald: { bg: "bg-emerald-50", border: "border-emerald-100", text: "text-emerald-700", dot: "bg-emerald-500" },
   amber: { bg: "bg-amber-50", border: "border-amber-100", text: "text-amber-700", dot: "bg-amber-500" },

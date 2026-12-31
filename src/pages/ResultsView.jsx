@@ -167,13 +167,13 @@ const ResultsView = ({ resultId }) => {
   return (
     <Page>
       <Container ref={containerRef} className="py-6 pb-10 md:py-10">
-        {/* ── Result Header Card ── */}
+        {/* â”€â”€ Result Header Card â”€â”€ */}
         <div
           className={`relative overflow-hidden rounded-2xl shadow-sm mb-8 ${
             isKilatKuning
               ? "bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-600"
               : isPassed
-                ? "bg-gradient-to-br from-green-600 to-emerald-700"
+                ? "bg-gradient-to-br from-emerald-600 to-emerald-700"
                 : "bg-gradient-to-br from-red-600 to-rose-700"
           }`}
         >
@@ -187,9 +187,9 @@ const ResultsView = ({ resultId }) => {
 
           <div className="relative p-8 md:p-10 text-white">
             <div className="text-center">
-              <div className="text-6xl mb-4">{isKilatKuning ? "⚡" : isPassed ? "🎉" : "📚"}</div>
+              <div className="text-6xl mb-4">{isKilatKuning ? "âš¡" : isPassed ? "ðŸŽ‰" : "ðŸ“š"}</div>
               <div className="text-3xl font-bold">
-                {isKilatKuning ? "Luar Biasa! KILAT KUNING ⚡" : isPassed ? "Selamat, Kamu Lulus!" : "Jangan Menyerah!"}
+                {isKilatKuning ? "Luar Biasa! KILAT KUNING âš¡" : isPassed ? "Selamat, Kamu Lulus!" : "Jangan Menyerah!"}
               </div>
               <div className="mt-1 text-white/70">
                 {isKilatKuning 
@@ -235,11 +235,11 @@ const ResultsView = ({ resultId }) => {
                 <i className="fas fa-calendar-check" />
                 {result.submittedAt
                   ? result.submittedAt.toLocaleString("id-ID")
-                  : "–"}
+                  : "â€“"}
               </span>
               <span className="flex items-center gap-1.5">
                 <i className="fas fa-stopwatch" />
-                Durasi: {result.duration ?? "–"} menit
+                Durasi: {result.duration ?? "â€“"} menit
               </span>
               <span className="flex items-center gap-1.5">
                 <i className="fas fa-circle-question" />
@@ -250,7 +250,7 @@ const ResultsView = ({ resultId }) => {
           </div>
         </div>
 
-        {/* ── Action Buttons ── */}
+        {/* â”€â”€ Action Buttons â”€â”€ */}
         <div className="mb-8 flex flex-col gap-3 sm:flex-row no-print">
           <button
             onClick={() => {
@@ -268,7 +268,7 @@ const ResultsView = ({ resultId }) => {
                   <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-size:11px">${idx + 1}</td>
                   <td style="padding:6px 8px;border:1px solid #e2e8f0;font-size:11px">${escapeHtml(stripped)}${stripped.length >= 120 ? "..." : ""}</td>
                   <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-size:11px">${escapeHtml(q.type)}</td>
-                  <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;color:${st.isCorrect ? "#059669" : "#dc2626"};font-size:11px">${st.isCorrect ? "✓ Benar" : "✗ Salah"}</td>
+                  <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;color:${st.isCorrect ? "#059669" : "#dc2626"};font-size:11px">${st.isCorrect ? "âœ“ Benar" : "âœ— Salah"}</td>
                 </tr>`;
               }).join("");
               printWin.document.write(`<!DOCTYPE html><html><head><title>Detail Hasil - ${escapeHtml(result.student_name)}</title>
@@ -292,7 +292,7 @@ const ResultsView = ({ resultId }) => {
               </style></head><body>
               <div class="header">
                 <h1>DETAIL HASIL UJIAN</h1>
-                <p>SDN 02 Cibadak — Smart CBT</p>
+                <p>SDN 02 Cibadak â€” Smart CBT</p>
               </div>
               <div class="info">
                 <div><div class="label">Nama</div><div class="val">${escapeHtml(result.student_name || "-")}</div></div>
@@ -306,14 +306,14 @@ const ResultsView = ({ resultId }) => {
                 <div class="big">${result.score ?? 0}</div>
                 <div>
                   <div class="meta" style="font-weight:700;color:${statusColor}">${isPassed2 ? "LULUS" : "BELUM LULUS"}</div>
-                  <div class="meta">Benar: ${result.correct}/${result.total} · KKM: ${pScore}</div>
+                  <div class="meta">Benar: ${result.correct}/${result.total} Â· KKM: ${pScore}</div>
                 </div>
               </div>
               <table>
                 <thead><tr><th>No</th><th style="text-align:left">Pertanyaan</th><th>Tipe</th><th>Status</th></tr></thead>
                 <tbody>${qRows}</tbody>
               </table>
-              <div class="footer">Dicetak pada ${new Date().toLocaleString("id-ID")} · Smart CBT SDN 02 Cibadak</div>
+              <div class="footer">Dicetak pada ${new Date().toLocaleString("id-ID")} Â· Smart CBT SDN 02 Cibadak</div>
               <script>setTimeout(()=>{window.print();},500)<\/script>
               </body></html>`);
               printWin.document.close();
@@ -348,7 +348,7 @@ const ResultsView = ({ resultId }) => {
           </button>
           <button
             onClick={() => {
-              const text = `Halo Ayah/Bunda! Saya baru saja menyelesaikan ujian *${result.examName}* di *Smart CBT SDN 02 Cibadak*.\n\n*Hasil Ujian:*\nNama: ${result.studentName}\nSkor: *${result.score}*\nStatus: *${isPassed ? "LULUS ✓" : "BELUM LULUS"}*\n\nLihat detailnya di sini:\n${window.location.href}`;
+              const text = `Halo Ayah/Bunda! Saya baru saja menyelesaikan ujian *${result.examName}* di *Smart CBT SDN 02 Cibadak*.\n\n*Hasil Ujian:*\nNama: ${result.studentName}\nSkor: *${result.score}*\nStatus: *${isPassed ? "LULUS âœ“" : "BELUM LULUS"}*\n\nLihat detailnya di sini:\n${window.location.href}`;
               window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
             }}
             className="btn btn-outline flex-1 py-3 border-emerald-500 text-emerald-700 hover:bg-emerald-50"
@@ -357,7 +357,7 @@ const ResultsView = ({ resultId }) => {
           </button>
         </div>
 
-        {/* ── Answer Details ── */}
+        {/* â”€â”€ Answer Details â”€â”€ */}
         {examConfig?.showResults !== false ? (
           <div className="space-y-3">
             <h2 className="text-lg font-bold text-slate-900">Detail Jawaban</h2>
@@ -384,7 +384,7 @@ const ResultsView = ({ resultId }) => {
                       {/* Status icon */}
                       <div
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${
-                          status.isCorrect ? "bg-green-500" : "bg-red-500"
+                          status.isCorrect ? "bg-emerald-500" : "bg-red-500"
                         }`}
                       >
                         <i
@@ -459,11 +459,11 @@ const ResultsView = ({ resultId }) => {
                                   key={optIdx}
                                   className={`flex items-center gap-3 rounded-xl border-2 p-3 ${
                                     isUserAnswer && status.isCorrect
-                                      ? "border-green-300 bg-green-50"
+                                      ? "border-emerald-300 bg-emerald-50"
                                       : isUserAnswer && !status.isCorrect
                                         ? "border-red-300 bg-red-50"
                                         : isCorrectAnswer && !isUserAnswer
-                                          ? "border-green-200 bg-green-50"
+                                          ? "border-emerald-200 bg-emerald-50"
                                           : "border-slate-100 bg-white"
                                   }`}
                                 >
@@ -471,10 +471,10 @@ const ResultsView = ({ resultId }) => {
                                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                                       isUserAnswer
                                         ? status.isCorrect
-                                          ? "bg-green-500 text-white"
+                                          ? "bg-emerald-500 text-white"
                                           : "bg-red-500 text-white"
                                         : isCorrectAnswer
-                                          ? "bg-green-400 text-white"
+                                          ? "bg-emerald-400 text-white"
                                           : "bg-slate-100 text-slate-500"
                                     }`}
                                   >
@@ -490,7 +490,7 @@ const ResultsView = ({ resultId }) => {
                                     </span>
                                   )}
                                   {isCorrectAnswer && !isUserAnswer && (
-                                    <span className="ml-auto text-xs font-semibold text-green-600">
+                                    <span className="ml-auto text-xs font-semibold text-emerald-600">
                                       Kunci
                                     </span>
                                   )}
@@ -512,8 +512,8 @@ const ResultsView = ({ resultId }) => {
                                 dangerouslySetInnerHTML={{ __html: status.userAnswer || "(Tidak dijawab)" }}
                               />
                             </div>
-                            <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-                              <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-green-400">
+                            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                              <div className="mb-1 text-xs font-semibold uppercase tracking-wider text-emerald-400">
                                 Kunci Jawaban
                               </div>
                               <div 
@@ -535,7 +535,7 @@ const ResultsView = ({ resultId }) => {
                                   key={sIdx}
                                   className={`rounded-xl border-2 p-4 ${
                                     correct
-                                      ? "border-green-200 bg-green-50"
+                                      ? "border-emerald-200 bg-emerald-50"
                                       : "border-red-200 bg-red-50"
                                   }`}
                                 >
@@ -547,7 +547,7 @@ const ResultsView = ({ resultId }) => {
                                     <span
                                       className={
                                         correct
-                                          ? "text-green-600"
+                                          ? "text-emerald-600"
                                           : "text-red-600"
                                       }
                                     >
@@ -558,7 +558,7 @@ const ResultsView = ({ resultId }) => {
                                           ? "SALAH"
                                           : "(Belum dijawab)"}
                                     </span>
-                                    <span className="text-slate-400">·</span>
+                                    <span className="text-slate-400">Â·</span>
                                     <span className="text-slate-500">
                                       Kunci: {stmt.isTrue ? "BENAR" : "SALAH"}
                                     </span>
@@ -638,7 +638,7 @@ const ResultsView = ({ resultId }) => {
                                   key={oIdx}
                                   className={`flex items-center gap-3 rounded-xl border-2 p-3 ${
                                     isSelected && isCorrect
-                                      ? "border-green-300 bg-green-50"
+                                      ? "border-emerald-300 bg-emerald-50"
                                       : isSelected && !isCorrect
                                         ? "border-red-300 bg-red-50"
                                         : !isSelected && isCorrect
@@ -650,7 +650,7 @@ const ResultsView = ({ resultId }) => {
                                     className={`fas ${isSelected ? "fa-square-check" : "fa-square"} ${
                                       isSelected
                                         ? isCorrect
-                                          ? "text-green-500"
+                                          ? "text-emerald-500"
                                           : "text-red-500"
                                         : "text-slate-300"
                                     }`}
@@ -667,6 +667,19 @@ const ResultsView = ({ resultId }) => {
                                 </div>
                               );
                             })}
+                          </div>
+                        )}
+
+                        {/* Pembahasan (Explanation) */}
+                        {q.explanation && String(q.explanation).trim() !== "" && (
+                          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+                            <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700">
+                              <i className="fas fa-lightbulb text-[11px]" />
+                              Pembahasan
+                            </div>
+                            <div className="text-sm leading-relaxed text-emerald-900 whitespace-pre-line">
+                              {q.explanation}
+                            </div>
                           </div>
                         )}
                       </div>

@@ -8,9 +8,9 @@ import EmptyState from "../../ui/EmptyState";
 import PageHeader from "../../components/admin/PageHeader";
 
 const TYPE_OPTIONS = [
-  { value: "info", label: "ℹ️ Informasi", bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700", icon: "fa-circle-info" },
-  { value: "warning", label: "⚠️ Peringatan", bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700", icon: "fa-triangle-exclamation" },
-  { value: "success", label: "✅ Kabar Baik", bg: "bg-green-50", border: "border-green-200", text: "text-green-700", icon: "fa-circle-check" },
+  { value: "info", label: "â„¹ï¸ Informasi", bg: "bg-blue-50", border: "border-blue-200", text: "text-blue-700", icon: "fa-circle-info" },
+  { value: "warning", label: "âš ï¸ Peringatan", bg: "bg-amber-50", border: "border-amber-200", text: "text-amber-700", icon: "fa-triangle-exclamation" },
+  { value: "success", label: "âœ… Kabar Baik", bg: "bg-emerald-50", border: "border-emerald-200", text: "text-emerald-700", icon: "fa-circle-check" },
 ];
 
 const Announcements = () => {
@@ -70,7 +70,7 @@ const Announcements = () => {
     try {
       const { error } = await supabase.from("announcements").update({ is_active: !ann.is_active }).eq("id", ann.id);
       if (error) throw error;
-      await logActivity("announcement_toggled", `"${ann.title}" → ${ann.is_active ? "Nonaktif" : "Aktif"}`, user);
+      await logActivity("announcement_toggled", `"${ann.title}" â†’ ${ann.is_active ? "Nonaktif" : "Aktif"}`, user);
       toastSuccess(`Pengumuman ${ann.is_active ? "dinonaktifkan" : "diaktifkan"}`);
     } catch (err) {
       toastError(err.message);
@@ -256,7 +256,7 @@ const Announcements = () => {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                           ann.is_active
-                            ? "bg-green-50 text-green-700 border border-green-200"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : "bg-slate-100 text-slate-500 border border-slate-200"
                         }`}
                       >
@@ -291,7 +291,7 @@ const Announcements = () => {
                       className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${
                         ann.is_active
                           ? "bg-amber-50 text-amber-600 hover:bg-amber-100"
-                          : "bg-green-50 text-green-600 hover:bg-green-100"
+                          : "bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
                       }`}
                       title={ann.is_active ? "Nonaktifkan" : "Aktifkan"}
                     >
