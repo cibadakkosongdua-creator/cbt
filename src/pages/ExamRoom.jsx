@@ -310,15 +310,17 @@ const ExamRoom = ({
 
           if ((q.type === "PG" || q.type === "PGK") && q.options) {
             const originalOptions = Array.isArray(q.options) ? q.options : [];
-            
+
             // Simpan teks asli dan index asli agar mapping jawaban selalu sinkron dengan DB
             const optionsWithOriginalIndex = originalOptions.map((opt, idx) => ({
               text: opt,
               originalIdx: idx,
             }));
-            
-            // Acak tampilan saja, index asli tetap menempel di objek opsi
-            processedQ.options = shuffleArray([...optionsWithOriginalIndex]);
+
+            // Acak tampilan opsi hanya jika pengaturan acak soal aktif
+            processedQ.options = examConfig.randomizeQuestions
+              ? shuffleArray([...optionsWithOriginalIndex])
+              : optionsWithOriginalIndex;
             // PENTING: Jangan ubah processedQ.answer! Biarkan tetap sesuai index asli dari DB.
           }
           return processedQ;

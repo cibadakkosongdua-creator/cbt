@@ -143,8 +143,27 @@ const ManageQuestions = () => {
     }
 
     if (form.type === "PG" || form.type === "PGK") {
-      if (form.options.some((opt) => !opt.trim())) {
+      if (form.options.some((opt) => !String(opt || "").trim())) {
         Swal.fire("Validasi Gagal", "Semua pilihan harus diisi", "warning");
+        return false;
+      }
+      if (form.type === "PGK" && (!Array.isArray(form.answerMultiple) || form.answerMultiple.length === 0)) {
+        Swal.fire("Validasi Gagal", "Pilih minimal satu kunci jawaban benar untuk PG Kompleks", "warning");
+        return false;
+      }
+    } else if (form.type === "ISIAN") {
+      if (!String(form.answerIsian || "").trim()) {
+        Swal.fire("Validasi Gagal", "Kunci jawaban isian singkat harus diisi", "warning");
+        return false;
+      }
+    } else if (form.type === "JODOH") {
+      if (!Array.isArray(form.pairs) || form.pairs.length === 0 || form.pairs.some((p) => !String(p.left || "").trim() || !String(p.right || "").trim())) {
+        Swal.fire("Validasi Gagal", "Semua pasangan kiri dan kanan harus diisi", "warning");
+        return false;
+      }
+    } else if (form.type === "BS") {
+      if (!Array.isArray(form.statements) || form.statements.length === 0 || form.statements.some((s) => !String(s.text || "").trim())) {
+        Swal.fire("Validasi Gagal", "Semua teks pernyataan Benar/Salah harus diisi", "warning");
         return false;
       }
     }

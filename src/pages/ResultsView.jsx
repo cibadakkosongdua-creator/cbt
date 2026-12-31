@@ -573,32 +573,50 @@ const ResultsView = ({ resultId }) => {
                         {q.type === "JODOH" && (
                           <div className="space-y-2">
                             {q.pairs?.map((pair, pIdx) => {
-                              const correct = status.userAnswer?.[pIdx] === pIdx;
+                              const pickedIdx = status.userAnswer?.[pIdx];
+                              const hasPicked = pickedIdx !== undefined && pickedIdx !== null && pickedIdx !== "";
+                              const correct = hasPicked && Number(pickedIdx) === pIdx;
+                              const pickedPair = hasPicked ? q.pairs[Number(pickedIdx)] : null;
                               return (
                                 <div
                                   key={pIdx}
-                                  className={`flex items-center gap-3 rounded-xl border-2 p-3 ${
+                                  className={`rounded-xl border-2 p-3 ${
                                     correct
-                                      ? "border-green-200 bg-green-50"
+                                      ? "border-emerald-200 bg-emerald-50"
                                       : "border-red-200 bg-red-50"
                                   }`}
                                 >
-                                  <div 
-                                    className="flex-1 html-content text-sm font-semibold text-slate-800"
-                                    dangerouslySetInnerHTML={{ __html: pair.left }}
-                                  />
-                                  <i
-                                    className={`fas fa-arrow-right text-xs ${
-                                      correct ? "text-green-400" : "text-red-400"
-                                    }`}
-                                  />
-                                  <div 
-                                    className="flex-1 html-content text-sm text-slate-600"
-                                    dangerouslySetInnerHTML={{ __html: pair.right }}
-                                  />
-                                  <i
-                                    className={`fas ${correct ? "fa-check text-green-500" : "fa-xmark text-red-500"} text-xs`}
-                                  />
+                                  <div className="flex items-center gap-3">
+                                    <div
+                                      className="flex-1 html-content text-sm font-semibold text-slate-800"
+                                      dangerouslySetInnerHTML={{ __html: pair.left }}
+                                    />
+                                    <i
+                                      className={`fas fa-arrow-right text-xs ${
+                                        correct ? "text-emerald-500" : "text-red-400"
+                                      }`}
+                                    />
+                                    <div
+                                      className="flex-1 html-content text-sm text-slate-700"
+                                      dangerouslySetInnerHTML={{
+                                        __html: pickedPair
+                                          ? pickedPair.right
+                                          : '<span class="italic text-slate-400">(Belum dijawab)</span>',
+                                      }}
+                                    />
+                                    <i
+                                      className={`fas ${correct ? "fa-check text-emerald-500" : "fa-xmark text-red-500"} text-xs`}
+                                    />
+                                  </div>
+                                  {!correct && (
+                                    <div className="mt-2 pt-2 border-t border-red-200/70 flex items-center gap-2 text-xs text-emerald-700">
+                                      <span className="font-bold">Kunci:</span>
+                                      <span
+                                        className="html-content"
+                                        dangerouslySetInnerHTML={{ __html: pair.right }}
+                                      />
+                                    </div>
+                                  )}
                                 </div>
                               );
                             })}
