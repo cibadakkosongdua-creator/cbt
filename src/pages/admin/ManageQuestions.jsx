@@ -332,41 +332,171 @@ const ManageQuestions = () => {
   };
 
   const handleAiGenerate = async () => {
-    const { value: topic, isConfirmed } = await Swal.fire({
+    const isTkaSubtes = form.subtes === "literasi" || form.subtes === "numerasi";
+    const { value: aiConfig, isConfirmed } = await Swal.fire({
       title: "Generate Soal dengan AI",
-      input: "text",
-      inputLabel: "Topik soal",
-      inputPlaceholder: "Contoh: Matematika pecahan kelas 5",
+      html: `
+        <div class="text-left space-y-3 text-sm">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Topik / Materi *</label>
+            <input id="ai-topic" class="swal2-input !m-0 !w-full !text-sm" placeholder="Contoh: ide pokok paragraf gotong royong" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Tipe Soal</label>
+              <select id="ai-type" class="swal2-select !m-0 !w-full !text-sm !flex">
+                <option value="PG" ${form.type === "PG" ? "selected" : ""}>Pilihan Ganda (PG)</option>
+                <option value="PGK" ${form.type === "PGK" ? "selected" : ""}>PG Kompleks (PGK)</option>
+                <option value="ISIAN" ${form.type === "ISIAN" ? "selected" : ""}>Isian Singkat</option>
+                <option value="JODOH" ${form.type === "JODOH" ? "selected" : ""}>Menjodohkan</option>
+                <option value="BS" ${form.type === "BS" ? "selected" : ""}>Benar / Salah</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Kelas</label>
+              <select id="ai-kelas" class="swal2-select !m-0 !w-full !text-sm !flex">
+                <option value="4">Kelas 4 SD</option>
+                <option value="5">Kelas 5 SD</option>
+                <option value="6" selected>Kelas 6 SD</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Tingkat Kesulitan</label>
+            <select id="ai-diff" class="swal2-select !m-0 !w-full !text-sm !flex">
+              <option value="easy" ${form.difficulty === "easy" ? "selected" : ""}>🟢 Mudah</option>
+              <option value="medium" ${form.difficulty === "medium" ? "selected" : ""}>🟡 Sedang</option>
+              <option value="hard" ${form.difficulty === "hard" ? "selected" : ""}>🔴 Sulit</option>
+            </select>
+          </div>
+          <label class="flex items-center gap-2 pt-1 cursor-pointer select-none">
+            <input id="ai-stimulus" type="checkbox" class="h-4 w-4 accent-indigo-600" ${isTkaSubtes ? "checked" : ""} />
+            <span class="text-xs font-semibold text-slate-700">Sertakan teks bacaan / cerita (stimulus)</span>
+          </label>
+        </div>
+      `,
+      focusConfirm: false,
       showCancelButton: true,
-      confirmButtonText: "Generate",
+      confirmButtonColor: "#4f46e5",
+      confirmButtonText: "Generate Soal",
       cancelButtonText: "Batal",
+      preConfirm: () => {
+        const topic = document.getElementById("ai-topic")?.value?.trim();
+        if (!topic) {
+          Swal.showValidationMessage("Topik soal wajib diisi");
+          return false;
+        }
+        return {
+          topic,
+          type: document.getElementById("ai-type")?.value || "PG",
+          kelas: document.getElementById("ai-kelas")?.value || "6",
+          difficulty: document.getElementById("ai-diff")?.value || "medium",
+          withStimulus: Boolean(document.getElementById("ai-stimulus")?.checked),
+        };
+      },
     });
-    if (!isConfirmed || !topic) return;
+    if (!isConfirmed || !aiConfig) return;
+
     setAiLoading(true);
     try {
-      const subtesLabel = form.subtes;
-      const prompt = `Buatkan 1 soal pilihan ganda untuk siswa SD untuk mata pelajaran ${subtesLabel} tentang: ${topic}.
-Jawab HANYA dalam format JSON berikut, tidak ada teks lain:
-{"question":"...","options":["teks opsi pertama","teks opsi kedua","teks opsi ketiga","teks opsi keempat"],"answer":0,"explanation":"penjelasan singkat ramah anak SD","difficulty":"easy"}
-Catatan: JANGAN awali opsi dengan "A. ", "B. ", dll. answer adalah index (0-3) dari pilihan yang benar. difficulty bisa easy/medium/hard.`;
+      const subtesLabel = form.subtes || "literasi";
+      const stimulusRule = aiConfig.withStimulus
+        ? `Wajib sertakan field "stimulus" berupa teks bacaan/cerita pendek kontekstual (3-5 kalimat ramah anak SD).`
+        : `Kosongkan field "stimulus" dengan "".`;
+
+      let schemaExample = "";
+      let typeRule = "";
+      if (aiConfig.type === "PG") {
+        schemaExample = `{"stimulus":"...","question":"...","options":["opsi 1","opsi 2","opsi 3","opsi 4"],"answer":0,"explanation":"..."}`;
+        typeRule = `JANGAN awali opsi dengan "A. ", "B. ", dll. "answer" adalah index angka 0-3.`;
+      } else if (aiConfig.type === "PGK") {
+        schemaExample = `{"stimulus":"...","question":"Pilih semua jawaban yang benar...","options":["opsi 1","opsi 2","opsi 3","opsi 4"],"answer":[0,2],"explanation":"..."}`;
+        typeRule = `JANGAN awali opsi dengan "A. ", "B. ", dll. "answer" adalah array index angka jawaban benar (minimal 2).`;
+      } else if (aiConfig.type === "ISIAN") {
+        schemaExample = `{"stimulus":"...","question":"...","answer":"kata kunci singkat","explanation":"..."}`;
+        typeRule = `"answer" harus singkat (1-2 kata atau angka), huruf kecil.`;
+      } else if (aiConfig.type === "JODOH") {
+        schemaExample = `{"stimulus":"...","question":"Pasangkan dengan tepat!","pairs":[{"left":"...","right":"..."},{"left":"...","right":"..."},{"left":"...","right":"..."}],"explanation":"..."}`;
+        typeRule = `Buat 3-4 pasangan "left" dan "right" yang sejajar BENAR (sistem akan mengacak otomatis).`;
+      } else if (aiConfig.type === "BS") {
+        schemaExample = `{"stimulus":"...","question":"Tentukan Benar atau Salah!","statements":[{"text":"...","isTrue":true},{"text":"...","isTrue":false},{"text":"...","isTrue":true}],"explanation":"..."}`;
+        typeRule = `Buat 3 pernyataan singkat dengan kombinasi true dan false.`;
+      }
+
+      const prompt = `Buatkan 1 soal ${aiConfig.type} tingkat kesulitan ${aiConfig.difficulty} untuk siswa SD kelas ${aiConfig.kelas}, subtes/mapel ${subtesLabel}, tentang topik: ${aiConfig.topic}.
+Aturan:
+- Bahasa Indonesia ramah, jelas, dan sesuai usia SD kelas ${aiConfig.kelas}.
+- ${stimulusRule}
+- ${typeRule}
+- Sertakan "explanation" berupa pembahasan singkat ramah anak SD.
+Jawab HANYA dalam format JSON valid berikut tanpa teks tambahan:
+${schemaExample}`;
+
       const raw = await callGemini(prompt);
       const jsonMatch = raw.match(/\{[\s\S]*\}/);
       if (!jsonMatch) throw new Error("Format AI tidak valid");
       const parsed = JSON.parse(jsonMatch[0]);
+
+      const cleanOption = (o) => String(o || "").replace(/^[A-Ea-e][.)]\s*/, "").trim();
+
       setForm((prev) => ({
         ...prev,
-        type: "PG",
-        subtes: form.subtes,
-        question: parsed.question || "",
-        options: Array.isArray(parsed.options)
-          ? parsed.options.slice(0, 4).map((o) => String(o || "").replace(/^[A-Ea-e][.)]\s*/, "").trim())
-          : ["", "", "", ""],
-        answer: typeof parsed.answer === "number" ? parsed.answer : 0,
-        explanation: parsed.explanation || "",
-        difficulty: parsed.difficulty || "easy",
+        type: aiConfig.type,
+        subtes: form.subtes || "literasi",
+        difficulty: aiConfig.difficulty,
+        stimulus: aiConfig.withStimulus ? String(parsed.stimulus || "") : "",
+        question: String(parsed.question || ""),
+        explanation: String(parsed.explanation || ""),
+        ...(aiConfig.type === "PG"
+          ? {
+              options: Array.isArray(parsed.options)
+                ? parsed.options.slice(0, 4).map(cleanOption)
+                : ["", "", "", ""],
+              answer: typeof parsed.answer === "number" ? parsed.answer : 0,
+            }
+          : {}),
+        ...(aiConfig.type === "PGK"
+          ? {
+              options: Array.isArray(parsed.options)
+                ? parsed.options.slice(0, 4).map(cleanOption)
+                : ["", "", "", ""],
+              answerMultiple: Array.isArray(parsed.answer)
+                ? parsed.answer.map(Number).filter((n) => n >= 0 && n <= 3)
+                : [],
+            }
+          : {}),
+        ...(aiConfig.type === "ISIAN"
+          ? {
+              answerIsian: String(parsed.answer || "").trim().toLowerCase(),
+            }
+          : {}),
+        ...(aiConfig.type === "JODOH"
+          ? {
+              pairs:
+                Array.isArray(parsed.pairs) && parsed.pairs.length > 0
+                  ? parsed.pairs.map((p) => ({
+                      left: String(p.left || ""),
+                      right: String(p.right || ""),
+                    }))
+                  : [{ left: "", right: "" }],
+            }
+          : {}),
+        ...(aiConfig.type === "BS"
+          ? {
+              statements:
+                Array.isArray(parsed.statements) && parsed.statements.length > 0
+                  ? parsed.statements.map((s) => ({
+                      text: String(s.text || ""),
+                      isTrue: Boolean(s.isTrue),
+                    }))
+                  : [{ text: "", isTrue: true }],
+            }
+          : {}),
       }));
+      setEditingId(null);
       setShowForm(true);
-      toastSuccess("Soal berhasil di-generate! Periksa sebelum menyimpan.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      toastSuccess("Soal AI berhasil dibuat! Periksa dulu sebelum menyimpan.");
     } catch (err) {
       toastError("Gagal generate soal: " + (err.message || "Coba lagi"));
     } finally {
