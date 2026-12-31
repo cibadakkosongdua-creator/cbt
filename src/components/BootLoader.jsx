@@ -98,24 +98,24 @@ const BootLoader = ({ fallback: externalFallback = false }) => {
             <div className="mx-auto mb-3 h-px w-24 bg-slate-200" />
             <p className="text-xs text-slate-400">
               Menunggu respons server...
-              <div className="mt-3 flex flex-col gap-2">
-                <button
-                  onClick={() => window.location.reload()}
-                  className="font-semibold text-indigo-600 underline-offset-2 hover:underline"
-                >
-                  Muat Ulang Paksa
-                </button>
-                <button
-                  onClick={() => {
-                    localStorage.clear();
-                    window.location.href = "/login";
-                  }}
-                  className="text-[10px] font-medium text-slate-400 hover:text-red-500"
-                >
-                  Reset Sesi & Logout Paksa
-                </button>
-              </div>
             </p>
+            <div className="mt-3 flex flex-col gap-2">
+              <button
+                onClick={() => window.location.reload()}
+                className="font-semibold text-indigo-600 underline-offset-2 hover:underline"
+              >
+                Muat Ulang Paksa
+              </button>
+              <button
+                onClick={() => {
+                  localStorage.clear();
+                  window.location.href = "/login";
+                }}
+                className="text-[10px] font-medium text-slate-400 hover:text-red-500"
+              >
+                Reset Sesi & Logout Paksa
+              </button>
+            </div>
           </div>
         )}
       </div>

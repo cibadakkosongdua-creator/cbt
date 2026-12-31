@@ -88,7 +88,7 @@ export const BADGES = [
       // history is sorted desc by submittedAt; take 3 most recent
       const recent = history.slice(0, 3);
       return recent.every(
-        (r) => (r.score ?? 0) >= (r.passScore ?? getPassScore(cfg)),
+        (r) => (Number(r.score) || 0) >= (Number(r.passScore ?? r.pass_score) || getPassScore(cfg)),
       );
     },
   },
@@ -147,7 +147,7 @@ export const BADGES = [
       if (history.length < 10) return false;
       const recent = history.slice(0, 10);
       return recent.every(
-        (r) => (r.score ?? 0) >= (r.passScore ?? getPassScore(cfg))
+        (r) => (Number(r.score) || 0) >= (Number(r.passScore ?? r.pass_score) || getPassScore(cfg))
       );
     },
   },
@@ -240,9 +240,9 @@ export function computeStudentStats(history = [], examConfig = {}) {
   const avgScore = Math.round(totalScore / totalExams);
   const bestScore = Math.max(...scores);
   
-  const minPassScore = Number(examConfig?.minScore) || 70;
+  const minPassScore = getPassScore(examConfig);
   const passedCount = tryoutHistory.filter(
-    (r) => (Number(r.score) || 0) >= (Number(r.passScore) || Number(r.pass_score) || minPassScore),
+    (r) => (Number(r.score) || 0) >= (Number(r.passScore ?? r.pass_score) || minPassScore),
   ).length;
   
   const passRate = Math.round((passedCount / totalExams) * 100);

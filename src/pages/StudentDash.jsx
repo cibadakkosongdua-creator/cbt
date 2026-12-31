@@ -9,7 +9,7 @@ import MobileDock from "../ui/MobileDock";
 import AppLauncher from "../ui/AppLauncher";
 import NotificationCenter from "../ui/NotificationCenter";
 import Swal from "sweetalert2";
-import { DEFAULT_EXAM_CONFIG } from "../lib/examConfig";
+import { DEFAULT_EXAM_CONFIG, normalizeSettings, normalizeResult } from "../lib/examConfig";
 import { ALL_ITEMS } from "../lib/achievements";
 import { getAvatarGrad, getInitials } from "../lib/avatarUtils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -137,23 +137,7 @@ const StudentDash = () => {
         const { data, error } = await supabase.from("settings").select("*").eq("id", 1).single();
         if (error) throw error;
         if (data) {
-          console.log("[CBT] Config raw from DB:", data);
-          const normalized = {
-            ...DEFAULT_EXAM_CONFIG,
-            ...data,
-            // Map snake_case from DB to camelCase used in app
-            examType: data.exam_type || data.examType || DEFAULT_EXAM_CONFIG.examType,
-            activeMapel: data.active_mapel || data.activeMapel || DEFAULT_EXAM_CONFIG.activeMapel,
-            isActive: data.is_active !== undefined ? data.is_active : (data.isActive !== undefined ? data.isActive : DEFAULT_EXAM_CONFIG.isActive),
-            duration: data.duration || DEFAULT_EXAM_CONFIG.duration,
-            token: data.token || DEFAULT_EXAM_CONFIG.token,
-            randomizeQuestions: data.randomize_questions !== undefined ? data.randomize_questions : (data.randomizeQuestions !== undefined ? data.randomizeQuestions : DEFAULT_EXAM_CONFIG.randomizeQuestions),
-            showResults: data.show_results !== undefined ? data.show_results : (data.showResults !== undefined ? data.showResults : DEFAULT_EXAM_CONFIG.showResults),
-            startAt: data.start_at || data.startAt || DEFAULT_EXAM_CONFIG.startAt,
-            endAt: data.end_at || data.endAt || DEFAULT_EXAM_CONFIG.endAt,
-          };
-          console.log("[CBT] Normalized Config:", normalized.examType);
-          setExamConfig(normalized);
+          setExamConfig(normalizeSettings(data));
         }
       } catch (err) {
         console.error("[CBT] fetchConfig error:", err);
@@ -167,21 +151,7 @@ const StudentDash = () => {
     const settingsChannel = supabase
       .channel("settings-student-ch")
       .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, (payload) => {
-        console.log("[CBT] Config real-time raw:", payload.new);
-        const data = payload.new;
-        const normalized = {
-          ...DEFAULT_EXAM_CONFIG,
-          ...data,
-          examType: data.exam_type || data.examType || DEFAULT_EXAM_CONFIG.examType,
-          activeMapel: data.active_mapel || data.activeMapel || DEFAULT_EXAM_CONFIG.activeMapel,
-          isActive: data.is_active !== undefined ? data.is_active : (data.isActive !== undefined ? data.isActive : DEFAULT_EXAM_CONFIG.isActive),
-          duration: data.duration || DEFAULT_EXAM_CONFIG.duration,
-          token: data.token || DEFAULT_EXAM_CONFIG.token,
-          randomizeQuestions: data.randomize_questions !== undefined ? data.randomize_questions : (data.randomizeQuestions !== undefined ? data.randomizeQuestions : DEFAULT_EXAM_CONFIG.randomizeQuestions),
-          showResults: data.show_results !== undefined ? data.show_results : (data.showResults !== undefined ? data.showResults : DEFAULT_EXAM_CONFIG.showResults),
-          startAt: data.start_at || data.startAt || DEFAULT_EXAM_CONFIG.startAt,
-          endAt: data.end_at || data.endAt || DEFAULT_EXAM_CONFIG.endAt,
-        };
+        const normalized = normalizeSettings(payload.new);
         
         // Add notification if exam just became active
         if (normalized.isActive) {
@@ -237,10 +207,7 @@ const StudentDash = () => {
         .order("submitted_at", { ascending: false });
       if (error) throw error;
       
-      const rData = (data || []).map((r) => ({
-        ...r,
-        submittedAt: r.submitted_at ? new Date(r.submitted_at) : new Date(),
-      }));
+      const rData = (data || []).map(normalizeResult);
       setHistory(rData);
       
       const now = Date.now();

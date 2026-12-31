@@ -15,7 +15,7 @@ import MobileDock from "../../ui/MobileDock";
 import AppLauncher from "../../ui/AppLauncher";
 import NotificationCenter from "../../ui/NotificationCenter";
 import CommandPalette from "../../ui/CommandPalette";
-import { DEFAULT_EXAM_CONFIG } from "../../lib/examConfig";
+import { DEFAULT_EXAM_CONFIG, normalizeSettings, normalizeResult } from "../../lib/examConfig";
 import { motion, AnimatePresence } from "framer-motion";
 
 /* ── Notification helpers ── */
@@ -257,9 +257,11 @@ const AdminDash = () => {
         setAllQuestions(questionsRes.data);
       }
       if (resultsRes.data) {
-        const rData = resultsRes.data;
+        const rData = resultsRes.data.map(normalizeResult);
+        rData.sort((a, b) => (b.submittedAt?.getTime() || 0) - (a.submittedAt?.getTime() || 0));
         setStats((s) => ({ ...s, results: rData.length }));
-        setAllResults(rData.map(r => ({ ...r, submittedAt: r.submitted_at ? new Date(r.submitted_at) : new Date() })));
+        setAllResults(rData);
+        setRecentResults(rData.slice(0, 6));
       }
 
       // Notification badge & result notifs (using resultsRes from fetchStats)
@@ -355,17 +357,7 @@ const AdminDash = () => {
       try {
         const { data } = await supabase.from("settings").select("*").eq("id", 1).single();
         if (data) {
-          const normalized = {
-            ...DEFAULT_EXAM_CONFIG,
-            ...data,
-            examType: data.exam_type || data.examType || DEFAULT_EXAM_CONFIG.examType,
-            activeMapel: data.active_mapel || data.activeMapel || DEFAULT_EXAM_CONFIG.activeMapel,
-            isActive: data.is_active !== undefined ? data.is_active : (data.isActive !== undefined ? data.isActive : DEFAULT_EXAM_CONFIG.isActive),
-            duration: data.duration || DEFAULT_EXAM_CONFIG.duration,
-            token: data.token || DEFAULT_EXAM_CONFIG.token,
-            randomizeQuestions: data.randomize_questions !== undefined ? data.randomize_questions : (data.randomizeQuestions !== undefined ? data.randomizeQuestions : DEFAULT_EXAM_CONFIG.randomizeQuestions),
-          };
-          setExamConfig(normalized);
+          setExamConfig(normalizeSettings(data));
         }
       } catch (e) {
         console.error("Error fetching exam config:", e);
@@ -457,6 +449,16 @@ const AdminDash = () => {
   ];
 
   const handleTabChange = (tabId) => {
+    const legacyPaths = {
+      students: "/admin/academic",
+      results: "/admin/monitoring?tab=results",
+      settings: "/admin/system?tab=settings",
+    };
+    if (legacyPaths[tabId]) {
+      navigate(legacyPaths[tabId]);
+      setMobileNavOpen(false);
+      return;
+    }
     const item = menuItems.find(m => m.id === tabId);
     if (item) navigate(item.path);
     setMobileNavOpen(false);
@@ -558,7 +560,7 @@ const AdminDash = () => {
                           </span>
                         )}
                         {/* Badge */}
-                        {item.id === "results" &&
+                        {item.id === "monitoring" &&
                           newResultsCount > 0 &&
                           (sidebarCollapsed ? (
                             <span className="absolute right-1.5 top-1.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-red-500 px-0.5 text-[8px] font-black leading-none text-white border border-white shadow-sm">
@@ -844,8 +846,8 @@ const AdminDash = () => {
                         />
                       </div>
                       <span className="flex-1 text-left">{it.label}</span>
-                      {it.id === "results" && newResultsCount > 0 && (
-                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-50 px-1 text-[10px] font-bold text-white">
+                      {it.id === "monitoring" && newResultsCount > 0 && (
+                        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
                           {newResultsCount > 99 ? "99+" : newResultsCount}
                         </span>
                       )}
@@ -894,13 +896,11 @@ const AdminDash = () => {
 
       {/* Mobile dock — only essential items, rest accessible via drawer */}
       <MobileDock
-        items={menuItems
-          .filter((m) => ["dashboard", "questions", "students", "results", "settings"].includes(m.id))
-          .map((m) => ({
-            id: m.id,
-            label: m.label,
-            icon: m.icon,
-          }))}
+        items={menuItems.map((m) => ({
+          id: m.id,
+          label: m.label,
+          icon: m.icon,
+        }))}
         activeId={activeTab}
         onChange={handleTabChange}
       />
@@ -962,7 +962,7 @@ const PreviewWrapper = () => {
         mapel={subtes}
         mode="tryout"
         preview={true}
-        onExitPreview={() => navigate("/admin/settings")}
+        onExitPreview={() => navigate("/admin/system?tab=settings")}
       />
     </div>
   );

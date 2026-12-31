@@ -129,6 +129,7 @@ const StudentProfileModal = ({ student, passScore = 70, onClose }) => {
         {/* ── Close ── */}
         <button
           onClick={onClose}
+          aria-label="Tutup profil siswa"
           className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white hover:bg-white/40 transition"
         >
           <i className="fas fa-times text-sm" />
@@ -237,7 +238,7 @@ const StudentProfileModal = ({ student, passScore = 70, onClose }) => {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[12px] font-bold text-slate-800 truncate">{r.examName || "Ujian"}</span>
+                        <span className="text-[12px] font-bold text-slate-800 truncate">{r.examName || r.exam_name || "Ujian"}</span>
                         <span className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold ${getSubtesBadgeClass(r.subtes || "literasi")}`}>
                           {getSubtesLabel(r.subtes || "literasi")}
                         </span>
@@ -246,11 +247,13 @@ const StudentProfileModal = ({ student, passScore = 70, onClose }) => {
                         <span>{r.correct ?? 0}/{r.total ?? 0} benar</span>
                         <span>·</span>
                         <span>
-                          {r.submittedAt?.toDate
-                            ? r.submittedAt.toDate().toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
-                            : r.submittedAt instanceof Date
-                              ? r.submittedAt.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
-                              : "–"}
+                          {(() => {
+                            const raw = r.submittedAt ?? r.submitted_at ?? r.created_at;
+                            const d = raw?.toDate ? raw.toDate() : raw instanceof Date ? raw : raw ? new Date(raw) : null;
+                            return d && !Number.isNaN(d.getTime())
+                              ? d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })
+                              : "–";
+                          })()}
                         </span>
                       </div>
                     </div>
@@ -258,7 +261,7 @@ const StudentProfileModal = ({ student, passScore = 70, onClose }) => {
                     <span className={`shrink-0 rounded-lg px-2.5 py-1 text-[10px] font-black ${
                       pass ? "bg-emerald-100 text-emerald-700" : "bg-red-100 text-red-700"
                     }`}>
-                      {pass ? "LULUS" : "GAGAL"}
+                      {pass ? "LULUS" : "BELUM LULUS"}
                     </span>
                   </div>
                 );

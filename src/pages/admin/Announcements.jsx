@@ -110,7 +110,7 @@ const Announcements = () => {
         title="Daftar Pengumuman"
         subtitle="Buat dan kelola informasi yang akan dilihat oleh semua siswa di dashboard mereka"
         badge={{
-          label: `${announcements.filter((a) => a.isActive).length} Aktif`,
+          label: `${announcements.filter((a) => a.is_active ?? a.isActive).length} Aktif`,
           tone: "emerald",
           icon: "fa-circle",
         }}

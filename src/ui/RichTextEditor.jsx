@@ -26,8 +26,9 @@ const RichTextEditor = memo(({ value, onChange, placeholder, modules, className,
     if (quillRef.current) {
       const editor = quillRef.current.getEditor();
       const range = editor.getSelection(true);
-      editor.insertText(range.index, latex);
-      editor.setSelection(range.index + latex.length);
+      const index = range ? range.index : editor.getLength();
+      editor.insertText(index, latex);
+      editor.setSelection(index + latex.length);
     }
   };
 

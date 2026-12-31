@@ -1,5 +1,13 @@
 import React from "react";
 
+const isAnsweredValue = (val) => {
+  if (val === undefined || val === null) return false;
+  if (typeof val === "string") return val.trim().length > 0;
+  if (Array.isArray(val)) return val.length > 0;
+  if (typeof val === "object") return Object.values(val).some((v) => v !== undefined && v !== null);
+  return true;
+};
+
 const ExamSidebar = ({
   questions,
   currentIndex,
@@ -8,7 +16,7 @@ const ExamSidebar = ({
   doubtful,
   onFinish,
 }) => {
-  const answered      = Object.keys(answers).length;
+  const answered      = questions.filter((q) => isAnsweredValue(answers[q.id])).length;
   const doubtfulCount = Object.keys(doubtful).filter((k) => doubtful[k]).length;
   const pct           = questions.length ? Math.round((answered / questions.length) * 100) : 0;
 
@@ -75,7 +83,7 @@ const ExamSidebar = ({
           {questions.map((q, idx) => {
             const isActive   = currentIndex === idx;
             const isDoubtful = doubtful[q.id];
-            const isAnswered = answers[q.id] !== undefined;
+            const isAnswered = isAnsweredValue(answers[q.id]);
             return (
               <button
                 key={q.id}

@@ -51,7 +51,8 @@ const ItemAnalysis = () => {
 
       results.forEach((r) => {
         // Check if this question was in this exam
-        if (r.questionIds && !r.questionIds.includes(q.id)) return;
+        const qIds = r.question_ids ?? r.questionIds;
+        if (Array.isArray(qIds) && qIds.length > 0 && !qIds.includes(q.id)) return;
         const userAns = r.answers?.[q.id];
         if (userAns === undefined && userAns !== 0) return;
 

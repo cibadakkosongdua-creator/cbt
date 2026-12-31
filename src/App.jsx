@@ -1,17 +1,19 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useParams } from "react-router-dom";
 import { useAuthStore } from "./store/authStore";
 import { supabase } from "./lib/supabase";
 import Login from "./pages/Login";
-import StudentDash from "./pages/StudentDash";
-import AdminDash from "./pages/admin/AdminDash";
-import ExamRoom from "./pages/ExamRoom";
-import ResultsView from "./pages/ResultsView";
 import BootLoader from "./components/BootLoader";
 import OfflineBanner from "./ui/OfflineBanner";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLocation } from "react-router-dom";
+
+// Route-level code splitting so students don't download Admin / XLSX / Quill chunks
+const StudentDash = lazy(() => import("./pages/StudentDash"));
+const AdminDash = lazy(() => import("./pages/admin/AdminDash"));
+const ExamRoom = lazy(() => import("./pages/ExamRoom"));
+const ResultsView = lazy(() => import("./pages/ResultsView"));
 
 import { isAllowedAdmin } from "./lib/auth";
 import Swal from "sweetalert2";
@@ -175,25 +177,27 @@ function AnimatedRoutes() {
         transition={{ duration: 0.25, ease: "easeOut" }}
         className="min-h-screen bg-slate-50"
       >
-        <Routes location={location} key={location.pathname}>
-          <Route path="/login" element={!user ? <Login /> : <Navigate to="/" replace />} />
-          <Route path="/" element={
-            !user ? <Navigate to="/login" replace /> :
-            role === "admin" ? <Navigate to="/admin" replace /> :
-            <Navigate to="/dashboard" replace />
-          } />
-          <Route path="/dashboard/*" element={
-            <ProtectedRoute allowedRole="student"><StudentDash /></ProtectedRoute>
-          } />
-          <Route path="/exam" element={
-            <ProtectedRoute allowedRole="student"><ExamRoom /></ProtectedRoute>
-          } />
-          <Route path="/admin/*" element={
-            <ProtectedRoute allowedRole="admin"><AdminDash /></ProtectedRoute>
-          } />
-          <Route path="/result/:id" element={<ResultWrapper />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<BootLoader />}>
+          <Routes location={location} key={location.pathname}>
+            <Route path="/login" element={!user ? <Login /> : <Navigate to="/" replace />} />
+            <Route path="/" element={
+              !user ? <Navigate to="/login" replace /> :
+              role === "admin" ? <Navigate to="/admin" replace /> :
+              <Navigate to="/dashboard" replace />
+            } />
+            <Route path="/dashboard/*" element={
+              <ProtectedRoute allowedRole="student"><StudentDash /></ProtectedRoute>
+            } />
+            <Route path="/exam" element={
+              <ProtectedRoute allowedRole="student"><ExamRoom /></ProtectedRoute>
+            } />
+            <Route path="/admin/*" element={
+              <ProtectedRoute allowedRole="admin"><AdminDash /></ProtectedRoute>
+            } />
+            <Route path="/result/:id" element={<ResultWrapper />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </motion.div>
     </AnimatePresence>
   );

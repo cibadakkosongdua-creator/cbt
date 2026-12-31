@@ -232,10 +232,14 @@ const ManageQuestions = () => {
       confirmButtonText: "Ya, Hapus",
     }).then(async (res) => {
       if (res.isConfirmed) {
-        const { error } = await supabase.from("questions").delete().eq("id", id);
-        if (error) throw error;
-        await logActivity("question_deleted", `Soal dihapus: "${question.substring(0, 50)}..."`, user);
-        toastSuccess("Soal berhasil dihapus");
+        try {
+          const { error } = await supabase.from("questions").delete().eq("id", id);
+          if (error) throw error;
+          await logActivity("question_deleted", `Soal dihapus: "${question.substring(0, 50)}..."`, user);
+          toastSuccess("Soal berhasil dihapus");
+        } catch (err) {
+          toastError(err.message || "Gagal menghapus soal");
+        }
       }
     });
   };

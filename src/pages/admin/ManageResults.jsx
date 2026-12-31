@@ -6,7 +6,7 @@ import Card from "../../ui/Card";
 import Button from "../../ui/Button";
 import EmptyState from "../../ui/EmptyState";
 import { toastSuccess, toastError } from "../../lib/notify";
-import { DEFAULT_EXAM_CONFIG, getPassScore, getSubtesLabel, isTKA, MAPEL_LIST } from "../../lib/examConfig";
+import { DEFAULT_EXAM_CONFIG, getPassScore, getSubtesLabel, isTKA, MAPEL_LIST, escapeHtml } from "../../lib/examConfig";
 import { logActivity } from "../../lib/activityLog";
 import { useAuthStore } from "../../store/authStore";
 import StudentProfileModal from "../../ui/StudentProfileModal";
@@ -208,9 +208,10 @@ const ManageResults = () => {
   const handlePrintStudent = (r) => {
     const printWin = window.open("", "_blank");
     if (!printWin) return;
-    const status = (r.score ?? 0) >= passScore ? "LULUS" : "BELUM LULUS";
-    const statusColor = (r.score ?? 0) >= passScore ? "#059669" : "#dc2626";
-    printWin.document.write(`<!DOCTYPE html><html><head><title>Hasil Ujian - ${r.student_name}</title>
+    const pScore = r.pass_score || passScore;
+    const status = (r.score ?? 0) >= pScore ? "LULUS" : "BELUM LULUS";
+    const statusColor = (r.score ?? 0) >= pScore ? "#059669" : "#dc2626";
+    printWin.document.write(`<!DOCTYPE html><html><head><title>Hasil Ujian - ${escapeHtml(r.student_name)}</title>
     <style>
       *{margin:0;padding:0;box-sizing:border-box}
       body{font-family:'Times New Roman',Times,serif;padding:32px;color:#000;max-width:800px;margin:0 auto}
@@ -239,25 +240,25 @@ const ManageResults = () => {
       <h1>Laporan Hasil Ujian CBT</h1>
     </div>
     <div class="info-grid">
-      <div class="info-item"><div class="info-label">Nama Siswa</div><div class="info-value">${r.student_name || "-"}</div></div>
-      <div class="info-item"><div class="info-label">NISN</div><div class="info-value">${r.student_id || "-"}</div></div>
-      <div class="info-item"><div class="info-label">Kelas</div><div class="info-value">${r.kelas || "-"}</div></div>
-      <div class="info-item"><div class="info-label">Mata Pelajaran / Subtes</div><div class="info-value">${r.subtes || "-"}</div></div>
-      <div class="info-item"><div class="info-label">Nama Ujian</div><div class="info-value">${r.exam_name || "Ujian"}</div></div>
+      <div class="info-item"><div class="info-label">Nama Siswa</div><div class="info-value">${escapeHtml(r.student_name || "-")}</div></div>
+      <div class="info-item"><div class="info-label">NISN</div><div class="info-value">${escapeHtml(r.student_id || "-")}</div></div>
+      <div class="info-item"><div class="info-label">Kelas</div><div class="info-value">${escapeHtml(r.kelas || "-")}</div></div>
+      <div class="info-item"><div class="info-label">Mata Pelajaran / Subtes</div><div class="info-value">${escapeHtml(r.subtes || "-")}</div></div>
+      <div class="info-item"><div class="info-label">Nama Ujian</div><div class="info-value">${escapeHtml(r.exam_name || "Ujian")}</div></div>
       <div class="info-item"><div class="info-label">Tanggal</div><div class="info-value">${r.submittedAt instanceof Date ? r.submittedAt.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" }) : "-"}</div></div>
     </div>
     <div class="score-box">
-      <div class="score">${r.score ?? 0}</div>
+      <div class="score">${escapeHtml(r.score ?? 0)}</div>
       <div class="status">${status}</div>
-      <div style="font-size:12px;color:#64748b;margin-top:8px">KKM: ${r.pass_score || passScore} · Grade: ${getGradeText(r.score ?? 0)}</div>
+      <div style="font-size:12px;color:#64748b;margin-top:8px">KKM: ${escapeHtml(pScore)} · Grade: ${getGradeText(r.score ?? 0)}</div>
     </div>
     <div class="stats">
-      <div class="stat"><div class="num" style="color:#059669">${r.correct ?? 0}</div><div class="label">Benar</div></div>
-      <div class="stat"><div class="num" style="color:#dc2626">${(r.total ?? 0) - (r.correct ?? 0)}</div><div class="label">Salah</div></div>
-      <div class="stat"><div class="num" style="color:#4f46e5">${r.duration ?? "-"}</div><div class="label">Durasi</div></div>
+      <div class="stat"><div class="num" style="color:#059669">${escapeHtml(r.correct ?? 0)}</div><div class="label">Benar</div></div>
+      <div class="stat"><div class="num" style="color:#dc2626">${escapeHtml((r.total ?? 0) - (r.correct ?? 0))}</div><div class="label">Salah</div></div>
+      <div class="stat"><div class="num" style="color:#4f46e5">${escapeHtml(r.duration ?? "-")} Menit</div><div class="label">Durasi</div></div>
     </div>
     <div class="footer">Dicetak pada ${new Date().toLocaleString("id-ID")} · Smart CBT SDN 02 Cibadak</div>
-    <div style="text-align:center;font-size:8px;color:#94a3b8;margin-top:4px">Ref: ${r.id}</div>
+    <div style="text-align:center;font-size:8px;color:#94a3b8;margin-top:4px">Ref: ${escapeHtml(r.id)}</div>
     <script>setTimeout(()=>{window.print();},400)<\/script>
     </body></html>`);
     printWin.document.close();
@@ -277,12 +278,12 @@ const ManageResults = () => {
       return `
       <tr>
         <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center">${i + 1}</td>
-        <td style="padding:6px 8px;border:1px solid #e2e8f0">${r.student_id || "-"}</td>
-        <td style="padding:6px 8px;border:1px solid #e2e8f0;font-weight:600">${r.student_name || "-"}</td>
-        <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center">${r.kelas || "-"}</td>
-        <td style="padding:6px 8px;border:1px solid #e2e8f0">${r.subtes || "-"}</td>
-        <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;color:${isLulus ? "#059669" : "#dc2626"}">${r.score ?? 0}</td>
-        <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center">${r.correct ?? 0}/${r.total ?? 0}</td>
+        <td style="padding:6px 8px;border:1px solid #e2e8f0">${escapeHtml(r.student_id || "-")}</td>
+        <td style="padding:6px 8px;border:1px solid #e2e8f0;font-weight:600">${escapeHtml(r.student_name || "-")}</td>
+        <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center">${escapeHtml(r.kelas || "-")}</td>
+        <td style="padding:6px 8px;border:1px solid #e2e8f0">${escapeHtml(r.subtes || "-")}</td>
+        <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;color:${isLulus ? "#059669" : "#dc2626"}">${escapeHtml(r.score ?? 0)}</td>
+        <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center">${escapeHtml(r.correct ?? 0)}/${escapeHtml(r.total ?? 0)}</td>
         <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:600">${getGradeText(r.score ?? 0).split(" ")[0]}</td>
         <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;color:${isLulus ? "#059669" : "#dc2626"};font-weight:600">${isLulus ? "LULUS" : "GAGAL"}</td>
       </tr>

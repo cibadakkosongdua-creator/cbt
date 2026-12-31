@@ -3,11 +3,11 @@ import React, { useEffect } from "react";
 const shortcuts = [
   { keys: ["←", "→"], desc: "Navigasi soal sebelum / berikutnya" },
   { keys: ["1", "–", "5"], desc: "Pilih jawaban PG (A–E)" },
-  { keys: ["R"], desc: "Toggle tandai ragu-ragu" },
-  { keys: ["F"], desc: "Toggle fullscreen" },
+  { keys: ["R"], desc: "Aktifkan / matikan tanda ragu-ragu" },
+  { keys: ["F"], desc: "Aktifkan / matikan layar penuh" },
   { keys: ["Ctrl", "Enter"], desc: "Selesaikan ujian" },
   { keys: ["End"], desc: "Selesaikan ujian" },
-  { keys: ["?"], desc: "Buka panduan shortcut ini" },
+  { keys: ["?"], desc: "Buka panduan pintasan ini" },
 ];
 
 const ShortcutModal = ({ open, onClose }) => {
@@ -28,6 +28,9 @@ const ShortcutModal = ({ open, onClose }) => {
       onClick={onClose}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Pintasan Keyboard"
         className="w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-2xl animate-fade-in"
         onClick={(e) => e.stopPropagation()}
       >
@@ -38,11 +41,12 @@ const ShortcutModal = ({ open, onClose }) => {
               <i className="fas fa-keyboard text-sm text-indigo-600" />
             </div>
             <h3 className="text-base font-bold text-slate-900">
-              Keyboard Shortcuts
+              Pintasan Keyboard
             </h3>
           </div>
           <button
             onClick={onClose}
+            aria-label="Tutup panduan pintasan"
             className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
           >
             <i className="fas fa-times text-xs" />

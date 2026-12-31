@@ -43,7 +43,7 @@ const ManageAdmins = () => {
       const { error } = await supabase.from("admins").upsert({
         id: email,
         name: newName || email.split("@")[0],
-        added_by: user.email,
+        added_by: user?.email || "",
       }, { onConflict: "id" });
       if (error) throw error;
       await logActivity("admin_added", `Menambahkan admin baru: ${email}`, user);
@@ -56,7 +56,7 @@ const ManageAdmins = () => {
   };
 
   const handleDeleteAdmin = async (admin) => {
-    if (admin.id === user.email) {
+    if (admin.id === user?.email) {
       Swal.fire("Gagal", "Anda tidak bisa menghapus akun Anda sendiri.", "error");
       return;
     }

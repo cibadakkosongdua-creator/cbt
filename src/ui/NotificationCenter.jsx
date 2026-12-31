@@ -14,8 +14,14 @@ const NotificationCenter = ({ notifications = [], onMarkRead, onMarkAllRead, onC
   const ref = useRef(null);
 
   // Deletion state
-  const [clearedTs, setClearedTs] = useState(() => parseInt(localStorage.getItem("cbt_cleared_notifs_ts") || "0", 10));
-  const [deletedIds, setDeletedIds] = useState(() => new Set(JSON.parse(localStorage.getItem("cbt_deleted_notif_ids") || "[]")));
+  const [clearedTs, setClearedTs] = useState(() => {
+    try { return parseInt(localStorage.getItem("cbt_cleared_notifs_ts") || "0", 10) || 0; }
+    catch { return 0; }
+  });
+  const [deletedIds, setDeletedIds] = useState(() => {
+    try { return new Set(JSON.parse(localStorage.getItem("cbt_deleted_notif_ids") || "[]")); }
+    catch { return new Set(); }
+  });
 
   const handleClearAll = () => {
     const now = Date.now();
@@ -77,7 +83,7 @@ const NotificationCenter = ({ notifications = [], onMarkRead, onMarkAllRead, onC
   const getIcon = (type) => {
     switch (type) {
       case "exam_submit":
-        return "fa-check-circle text-green-500";
+        return "fa-check-circle text-emerald-500";
       case "exam_start":
         return "fa-play-circle text-blue-500";
       case "tab_switch":
@@ -119,6 +125,8 @@ const NotificationCenter = ({ notifications = [], onMarkRead, onMarkAllRead, onC
         }}
         className="relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
         title="Notifikasi"
+        aria-label="Buka notifikasi"
+        aria-expanded={open}
       >
         <i className="fas fa-bell text-sm" />
         {unreadCount > 0 && (
@@ -220,8 +228,9 @@ const NotificationCenter = ({ notifications = [], onMarkRead, onMarkAllRead, onC
                   </button>
                   <button
                     onClick={(e) => handleClearItem(e, n.id)}
-                    className="absolute right-3 top-3 hidden h-6 w-6 items-center justify-center rounded bg-slate-200 text-slate-600 transition hover:bg-red-100 hover:text-red-600 group-hover:flex"
+                    className="absolute right-3 top-3 flex sm:hidden h-6 w-6 items-center justify-center rounded bg-slate-200 text-slate-600 transition hover:bg-red-100 hover:text-red-600 sm:group-hover:flex"
                     title="Hapus"
+                    aria-label="Hapus notifikasi"
                   >
                     <i className="fas fa-times text-xs" />
                   </button>

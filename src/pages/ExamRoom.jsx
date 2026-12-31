@@ -4,13 +4,12 @@ import { supabase } from "../lib/supabase";
 import { useAuthStore } from "../store/authStore";
 import { calculateScore } from "../lib/scoring";
 import { shuffleArray } from "../lib/utils";
-import { XP_REWARDS, calculateLevel } from "../lib/achievements";
 import Swal from "sweetalert2";
 import confetti from "canvas-confetti";
 import { playSound } from "../lib/soundUtils";
 import Page from "../ui/Page";
 import Container from "../ui/Container";
-import { DEFAULT_EXAM_CONFIG, getPassScore } from "../lib/examConfig";
+import { DEFAULT_EXAM_CONFIG, getPassScore, normalizeSettings } from "../lib/examConfig";
 import ExamHeader from "./exam/ExamHeader";
 import QuestionCard from "./exam/QuestionCard";
 import ExamSidebar from "./exam/ExamSidebar";
@@ -50,15 +49,17 @@ const ExamRoom = ({
   const mapel = propMapel || searchParams.get("mapel") || "IPAS";
   const mode = propMode || searchParams.get("mode") || "tryout";
 
-  // Dynamic Theme Colors based on Mapel
+  // Dynamic Theme Colors based on Mapel / TKA Subtes
   const getThemeColors = (mapelName) => {
     const name = (mapelName || "").toLowerCase();
+    if (name.includes("literasi")) return "from-sky-500 via-blue-500 to-cyan-500";
+    if (name.includes("numerasi")) return "from-orange-500 via-amber-500 to-yellow-500";
     if (name.includes("matematika") || name.includes("mtk")) return "from-blue-500 to-indigo-700";
     if (name.includes("ipa") || name.includes("sains")) return "from-emerald-500 to-teal-700";
     if (name.includes("indonesia")) return "from-orange-500 to-rose-600";
     if (name.includes("inggris")) return "from-purple-500 to-indigo-600";
     if (name.includes("ips") || name.includes("sosial")) return "from-amber-500 to-orange-700";
-    return "from-sky-500 to-blue-700"; // Default
+    return "from-indigo-500 via-violet-500 to-purple-500"; // Default
   };
 
   const themeGradient = getThemeColors(mapel);
@@ -84,11 +85,20 @@ const ExamRoom = ({
   const [showReadingRuler, setShowReadingRuler] = useState(false);
   const [rulerY, setRulerY] = useState(300);
   const [isDyslexic, setIsDyslexic] = useState(false);
+  const [warmPaper, setWarmPaper] = useState(() => {
+    try { return localStorage.getItem("cbt_warm_paper") === "true"; }
+    catch { return false; }
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem("cbt_warm_paper", String(warmPaper)); }
+    catch { /* ignore */ }
+  }, [warmPaper]);
 
   const initialDurationSecRef = useRef(3600);
   const handleFinishExamRef = useRef(null);
+  const isSubmittingRef = useRef(false);
   const timeLeftRef = useRef(timeLeft);
-  const touchStartRef = useRef(null);
   const questionAreaRef = useRef(null);
 
   const [mascotMsg, setMascotMsg] = useState("Semangat ya mengerjakannya!");
@@ -137,7 +147,7 @@ const ExamRoom = ({
     return "Jangan menyerah! Coba baca pelan-pelan lagi ya! 🔵💪";
   };
 
-  const resumeKey = user?.id ? `cbt:examState:${user.id}` : null;
+  const resumeKey = !preview && user?.id ? `cbt:examState:${user.id}:${mapel}:${mode}` : null;
 
   // --- BEEP WARNING ---
   const playBeep = useCallback((freq = 880, dur = 0.15, times = 1) => {
@@ -170,21 +180,7 @@ const ExamRoom = ({
         const { data, error } = await supabase.from("settings").select("*").eq("id", 1).single();
         if (error) throw error;
         if (data) {
-          // Normalize snake_case to camelCase
-          setExamConfig({
-            ...DEFAULT_EXAM_CONFIG,
-            ...data,
-            examType: data.exam_type || data.examType || DEFAULT_EXAM_CONFIG.examType,
-            activeMapel: data.active_mapel || data.activeMapel || DEFAULT_EXAM_CONFIG.activeMapel,
-            isActive: data.is_active !== undefined ? data.is_active : (data.isActive !== undefined ? data.isActive : DEFAULT_EXAM_CONFIG.isActive),
-            minScore: data.min_score !== undefined ? data.min_score : (data.minScore !== undefined ? data.minScore : DEFAULT_EXAM_CONFIG.minScore),
-            passingGrade: data.passing_grade || data.passingGrade || DEFAULT_EXAM_CONFIG.passingGrade,
-            showResults: data.show_results !== undefined ? data.show_results : (data.showResults !== undefined ? data.showResults : DEFAULT_EXAM_CONFIG.showResults),
-            randomizeQuestions: data.randomize_questions !== undefined ? data.randomize_questions : (data.randomizeQuestions !== undefined ? data.randomizeQuestions : DEFAULT_EXAM_CONFIG.randomizeQuestions),
-            antiCheatEnabled: data.anti_cheat_enabled !== undefined ? data.anti_cheat_enabled : (data.antiCheatEnabled !== undefined ? data.antiCheatEnabled : DEFAULT_EXAM_CONFIG.antiCheatEnabled),
-            startAt: data.start_at || data.startAt || DEFAULT_EXAM_CONFIG.startAt,
-            endAt: data.end_at || data.endAt || DEFAULT_EXAM_CONFIG.endAt,
-          });
+          setExamConfig(normalizeSettings(data));
         }
       } catch (e) {
         console.error("Error fetching exam config:", e);
@@ -200,14 +196,15 @@ const ExamRoom = ({
     if (!preview && questions.length > 0 && configLoaded) {
       if (!localStorage.getItem("cbt_exam_tour_seen")) {
         // Wait a slight delay for UI to settle
-        setTimeout(() => setRunTour(true), 1000);
+        const timer = setTimeout(() => setRunTour(true), 1000);
+        return () => clearTimeout(timer);
       }
     }
   }, [preview, questions.length, configLoaded]);
 
   // --- SCHEDULE GATE ---
   useEffect(() => {
-    if (!configLoaded) return;
+    if (!configLoaded || preview) return;
     const now = Date.now();
     const startMs = examConfig.startAt ? Date.parse(examConfig.startAt) : NaN;
     const endMs = examConfig.endAt ? Date.parse(examConfig.endAt) : NaN;
@@ -275,7 +272,7 @@ const ExamRoom = ({
       currentIndex,
       answers,
       doubtful,
-      timeLeft: timeLeftRef.current,
+      timeLeft,
       fontSize,
     };
     try {
@@ -283,7 +280,7 @@ const ExamRoom = ({
     } catch {
       // ignore quota errors
     }
-  }, [resumeKey, configLoaded, currentIndex, answers, doubtful, fontSize]);
+  }, [resumeKey, configLoaded, currentIndex, answers, doubtful, fontSize, timeLeft]);
 
   // --- FETCH QUESTIONS ---
   useEffect(() => {
@@ -673,7 +670,9 @@ const ExamRoom = ({
           idx < q.options.length
         ) {
           playSound("pop");
-          setAnswers((a) => ({ ...a, [q.id]: idx }));
+          const opt = q.options[idx];
+          const val = opt && typeof opt === "object" && "originalIdx" in opt ? opt.originalIdx : idx;
+          setAnswers((a) => ({ ...a, [q.id]: val }));
         }
         if (
           q.type === "BS" &&
@@ -722,6 +721,7 @@ const ExamRoom = ({
 
   // --- FINISH EXAM ---
   const handleFinishExam = async (silent = false) => {
+    if (isSubmittingRef.current || isFinished) return;
     // Ensure silent is strictly true (avoid event object being truthy)
     const isSilent = silent === true;
 
@@ -746,10 +746,33 @@ const ExamRoom = ({
       if (!result.isConfirmed) return;
     }
 
+    isSubmittingRef.current = true;
     setIsFinished(true);
 
     try {
       if (resumeKey) localStorage.removeItem(resumeKey);
+
+      // Mode Preview Admin: hitung skor lokal tanpa menyimpan ke database
+      if (preview) {
+        const { score, correct, total } = calculateScore(answers || {}, questions, examConfig);
+        const passScore = getPassScore(examConfig);
+        const isLulus = score >= passScore;
+        Swal.fire({
+          title: "Preview Selesai",
+          html: `<div class="text-center py-2">
+            <div class="text-4xl mb-3">${getStars(score)}</div>
+            <p class="text-5xl font-black ${isLulus ? "text-emerald-600" : "text-orange-500"} mb-3">${score}</p>
+            <p class="text-base mb-1">Jawaban Benar: <b>${correct}/${total}</b></p>
+            <p class="mt-3 text-xs text-slate-400">Mode preview — hasil tidak disimpan ke database.</p>
+          </div>`,
+          icon: "info",
+          confirmButtonText: "Keluar Preview",
+          allowOutsideClick: false,
+        }).then(() => {
+          onExitPreview?.();
+        });
+        return;
+      }
 
       // Panggil RPC submit_exam (Atomic Submission)
       const { data: rpcResult, error: rpcError } = await supabase.rpc("submit_exam", {
@@ -758,18 +781,18 @@ const ExamRoom = ({
         p_mode: mode,
         p_answers: answers || {},
         p_doubtful: doubtful || {},
-        p_timeleft: parseInt(timeLeft || 0),
+        p_timeleft: parseInt(timeLeftRef.current || 0),
         p_durationlimit: parseInt(initialDurationSecRef.current || 0),
       });
 
       if (rpcError) throw rpcError;
 
-      const { score, correct, total, earnedXp, newLevel, isLulus, id: examResultId } = rpcResult;
+      const { score, correct, total, earnedXp, newLevel, newXp, isLulus, id: examResultId } = rpcResult;
       
-      const isLevelUp = newLevel > user.level;
+      const isLevelUp = newLevel > (user.level || 1);
 
-      // Update local state user
-      updateUser({ xp: user.xp + earnedXp, level: newLevel });
+      // Update local state user (prioritaskan nilai server jika tersedia)
+      updateUser({ xp: newXp ?? (user.xp || 0) + (earnedXp || 0), level: newLevel });
       if (score >= 100 || isLevelUp) {
         confetti({
           particleCount: 150,
@@ -839,6 +862,8 @@ const ExamRoom = ({
         },
       });
     } catch (error) {
+      isSubmittingRef.current = false;
+      setIsFinished(false);
       console.error("Error submitting exam:", error);
       Swal.fire(
         "Gagal",
@@ -926,7 +951,7 @@ const ExamRoom = ({
           setRunTour(false);
         }} 
       />
-      <Page className="select-none bg-slate-50">
+      <Page className={`select-none transition-colors duration-300 ${warmPaper ? "bg-[#f8f1df]" : "bg-slate-50"}`}>
       {/* Preview banner */}
       {preview && (
         <div className="sticky top-0 z-40 flex items-center justify-between gap-3 bg-amber-500 px-4 py-2 text-sm font-bold text-white">
@@ -947,6 +972,7 @@ const ExamRoom = ({
       {/* ── Sticky Header ── */}
       <ExamHeader
         themeGradient={themeGradient}
+        mapel={mapel}
         currentIndex={currentIndex}
         totalQuestions={questions.length}
         fontSize={fontSize}
@@ -963,6 +989,8 @@ const ExamRoom = ({
         setShowReadingRuler={setShowReadingRuler}
         isDyslexic={isDyslexic}
         setIsDyslexic={setIsDyslexic}
+        warmPaper={warmPaper}
+        setWarmPaper={setWarmPaper}
       />
 
       {/* Mobile question progress bar */}
@@ -996,6 +1024,8 @@ const ExamRoom = ({
                 doubtful={doubtful}
                 answers={answers}
                 setAnswers={setAnswers}
+                themeGradient={themeGradient}
+                warmPaper={warmPaper}
               />
             </div>
 
@@ -1050,8 +1080,8 @@ const ExamRoom = ({
             </div>
           </div>
 
-          {/* ── Right Sidebar ── */}
-          <div className="tour-sidebar hidden xl:block">
+          {/* ── Right Sidebar (Desktop & Landscape Tablet >=1024px) ── */}
+          <div className="tour-sidebar hidden lg:block">
             <ExamSidebar
               questions={questions}
               currentIndex={currentIndex}

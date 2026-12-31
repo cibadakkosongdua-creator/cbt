@@ -258,15 +258,9 @@ const Settings = ({ onPreview }) => {
               onChange={(e) => setConfig({ ...config, activeMapel: e.target.value })}
               className="input font-semibold"
             >
-              <option value="IPAS">Ilmu Pengetahuan Alam dan Sosial (IPAS)</option>
-              <option value="Matematika">Matematika</option>
-              <option value="Pendidikan Agama">Pendidikan Agama dan Budi Pekerti</option>
-              <option value="Pendidikan Pancasila">Pendidikan Pancasila</option>
-              <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-              <option value="PJOK">PJOK</option>
-              <option value="Seni Budaya">Seni Budaya</option>
-              <option value="Bahasa Inggris">Bahasa Inggris</option>
-              <option value="Muatan Lokal">Muatan Lokal</option>
+              {MAPEL_LIST.map((m) => (
+                <option key={m} value={m}>{m}</option>
+              ))}
             </select>
           </Field>
         )}

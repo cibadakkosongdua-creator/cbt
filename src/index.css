@@ -623,22 +623,30 @@
 
   /* Ensure main containers have bottom padding */
   main,
-  .container,
-  .page-container,
-  .space-y-6 {
-    padding-bottom: 40px;
-  }
-
-  /* Fix for all scrollable containers */
-  .overflow-y-auto,
-  .overflow-auto {
-    padding-bottom: 40px;
+  .page-container {
+    padding-bottom: 80px;
   }
 
   /* Fix for fixed bottom elements */
   .fixed-bottom {
     padding-bottom: env(safe-area-inset-bottom);
   }
+}
+
+/* Custom utility animations referenced by achievements & mascot */
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes bounce-subtle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.animate-gradient {
+  animation: gradient-shift 4s ease infinite;
+}
+.animate-bounce-subtle {
+  animation: bounce-subtle 2.5s ease-in-out infinite;
 }
 .html-content p { margin-bottom: 0.5rem; }
 .html-content p:last-child { margin-bottom: 0; }

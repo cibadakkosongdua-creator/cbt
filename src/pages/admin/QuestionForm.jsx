@@ -402,7 +402,7 @@ const QuestionForm = ({
                       className={`rounded-lg px-4 py-1 text-xs font-bold transition ${
                         stmt.isTrue
                           ? "bg-green-500 text-white"
-                          : "bg-red-50 text-white"
+                          : "bg-red-500 text-white"
                       }`}
                     >
                       {stmt.isTrue ? "✓ BENAR" : "✗ SALAH"}
@@ -482,7 +482,7 @@ const QuestionForm = ({
             {form.type === "ISIAN" && (
               <div className="mt-4">
                 <div className="text-sm text-slate-600">
-                  <span className="font-semibold">Kunci Jawaban:</span> {form.answer || "-"}
+                  <span className="font-semibold">Kunci Jawaban:</span> {form.answerIsian || "-"}
                 </div>
               </div>
             )}

@@ -5,7 +5,8 @@ const ScratchpadOverlay = () => {
   const [isDrawing, setIsDrawing] = useState(false);
 
   useEffect(() => {
-    if (canvasRef.current) {
+    const resizeCanvas = () => {
+      if (!canvasRef.current) return;
       const canvas = canvasRef.current;
       canvas.width = canvas.offsetWidth;
       canvas.height = canvas.offsetHeight;
@@ -13,7 +14,10 @@ const ScratchpadOverlay = () => {
       ctx.lineWidth = 3;
       ctx.lineCap = "round";
       ctx.strokeStyle = "#f97316";
-    }
+    };
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+    return () => window.removeEventListener("resize", resizeCanvas);
   }, []);
 
   const startDrawing = (e) => {
@@ -58,6 +62,7 @@ const ScratchpadOverlay = () => {
         onMouseDown={startDrawing}
         onMouseMove={draw}
         onMouseUp={() => setIsDrawing(false)}
+        onMouseLeave={() => setIsDrawing(false)}
         onTouchStart={(e) => {
           e.preventDefault();
           startDrawing(e.touches[0]);

@@ -1,23 +1,30 @@
-import React, { useRef } from "react";
+import React from "react";
 import { QRCodeSVG } from "qrcode.react";
 
 const Certificate = React.forwardRef(({ result, examConfig }, ref) => {
   if (!result) return null;
 
-  const isPassed = (result.score ?? 0) >= (result.passScore || 70);
-  const dateStr = result.submittedAt?.toDate
-    ? result.submittedAt.toDate().toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : new Date().toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
+  const passScore = result.passScore ?? result.pass_score ?? examConfig?.minScore ?? examConfig?.min_score ?? 70;
+  const isPassed = (result.score ?? 0) >= passScore;
+  const rawDate = result.submittedAt ?? result.submitted_at ?? result.created_at;
+  const parsedDate = rawDate?.toDate
+    ? rawDate.toDate()
+    : rawDate
+      ? new Date(rawDate)
+      : null;
+  const dateStr =
+    parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? parsedDate.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        })
+      : "–";
 
-  const resultUrl = `${window.location.origin}/?view=result&id=${result.id}`;
+  const studentName = result.studentName ?? result.student_name ?? "Siswa";
+  const studentId = result.studentId ?? result.student_id ?? "–";
+  const examTitle = examConfig?.title || result.examName || result.exam_name || "Ujian";
+  const resultUrl = `${window.location.origin}/result/${result.id}`;
 
   const getGrade = (score) => {
     if (score >= 90) return "A";
@@ -120,14 +127,14 @@ const Certificate = React.forwardRef(({ result, examConfig }, ref) => {
           Diberikan kepada:
         </div>
         <div style={{ fontSize: "24px", fontWeight: "bold", color: "#1e293b", marginBottom: "2mm", fontStyle: "italic" }}>
-          {result.studentName}
+          {studentName}
         </div>
         <div style={{ fontSize: "10px", color: "#94a3b8", marginBottom: "6mm" }}>
-          NISN: {result.studentId} · Kelas {result.kelas || "–"}
+          NISN: {studentId} · Kelas {result.kelas || "–"}
         </div>
 
         <div style={{ fontSize: "10px", color: "#64748b", marginBottom: "4mm", maxWidth: "160mm", lineHeight: "1.6" }}>
-          Telah {isPassed ? "LULUS" : "mengikuti"} <strong>{examConfig?.title || result.examName || "Ujian"}</strong> yang
+          Telah {isPassed ? "LULUS" : "mengikuti"} <strong>{examTitle}</strong> yang
           diselenggarakan pada tanggal <strong>{dateStr}</strong> dengan
           hasil sebagai berikut:
         </div>

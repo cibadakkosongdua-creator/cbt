@@ -22,15 +22,27 @@ const ScoreTrendChart = ({ history = [], examConfig = {} }) => {
       .slice(0, 10)
       .slice()
       .reverse()
-      .map((r, idx) => ({
-        idx: idx + 1,
-        score: r.score ?? 0,
-        label:
-          r.submittedAt?.toDate?.().toLocaleDateString("id-ID", {
-            day: "2-digit",
-            month: "short",
-          }) ?? `#${idx + 1}`,
-      }));
+      .map((r, idx) => {
+        const rawDate = r.submittedAt ?? r.submitted_at ?? r.created_at;
+        const parsed = rawDate?.toDate
+          ? rawDate.toDate()
+          : rawDate instanceof Date
+            ? rawDate
+            : rawDate
+              ? new Date(rawDate)
+              : null;
+        return {
+          idx: idx + 1,
+          score: r.score ?? 0,
+          label:
+            parsed && !Number.isNaN(parsed.getTime())
+              ? parsed.toLocaleDateString("id-ID", {
+                  day: "2-digit",
+                  month: "short",
+                })
+              : `#${idx + 1}`,
+        };
+      });
   }, [history]);
 
   if (data.length < 2) return null;

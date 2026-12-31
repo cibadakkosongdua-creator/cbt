@@ -1,8 +1,33 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { playSound } from "../../lib/soundUtils";
 
-const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base" }) => {
+const stripTags = (val) => {
+  const raw = typeof val === "object" && val !== null ? (val.text || "") : String(val || "");
+  return raw.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+};
+
+const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base", warmPaper = false }) => {
   const currentQ = question;
+
+  // Deterministic shuffle of JODOH right-side options per question id
+  const shuffledRight = useMemo(() => {
+    if (!currentQ || currentQ.type !== "JODOH" || !Array.isArray(currentQ.pairs)) return [];
+    const items = currentQ.pairs.map((p, origIdx) => ({
+      origIdx,
+      text: stripTags(p.right),
+    }));
+    // Simple deterministic seed from question id so order stays stable across renders
+    let seed = 0;
+    const idStr = String(currentQ.id || "");
+    for (let i = 0; i < idStr.length; i++) seed = (seed * 31 + idStr.charCodeAt(i)) >>> 0;
+    for (let i = items.length - 1; i > 0; i--) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      const j = seed % (i + 1);
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }, [currentQ?.id, currentQ?.type, currentQ?.pairs]);
+
   if (!currentQ) return null;
 
   if (currentQ.type === "PG") {
@@ -17,10 +42,12 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base" }) =
             <button
               key={idx}
               onClick={() => setAnswers({ ...answers, [currentQ.id]: originalIdx })}
-              className={`flex w-full items-start gap-4 rounded-2xl border-2 p-4 text-left transition-all ${
+              className={`flex min-h-[60px] w-full items-start gap-4 rounded-2xl border-2 p-4 text-left transition-all active:scale-[0.99] ${
                 selected
-                  ? "border-indigo-600 bg-indigo-50/50 shadow-sm"
-                  : "border-slate-100 hover:border-indigo-200 hover:bg-slate-50/50"
+                  ? "border-indigo-600 bg-indigo-50/70 shadow-sm"
+                  : warmPaper
+                    ? "border-amber-200/80 bg-[#fffdf5] hover:border-amber-400 hover:bg-amber-50/60"
+                    : "border-slate-100 bg-white hover:border-indigo-200 hover:bg-slate-50/50"
               }`}
             >
               <div
@@ -75,10 +102,12 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base" }) =
             <button
               key={idx}
               onClick={() => toggleOption(originalIdx)}
-              className={`flex w-full items-start gap-4 rounded-2xl border-2 p-4 text-left transition-all ${
+              className={`flex min-h-[60px] w-full items-start gap-4 rounded-2xl border-2 p-4 text-left transition-all active:scale-[0.99] ${
                 selected
-                  ? "border-indigo-600 bg-indigo-50/50 shadow-sm"
-                  : "border-slate-100 hover:border-indigo-200 hover:bg-slate-50/50"
+                  ? "border-indigo-600 bg-indigo-50/70 shadow-sm"
+                  : warmPaper
+                    ? "border-amber-200/80 bg-[#fffdf5] hover:border-amber-400 hover:bg-amber-50/60"
+                    : "border-slate-100 bg-white hover:border-indigo-200 hover:bg-slate-50/50"
               }`}
             >
               <div
@@ -116,54 +145,72 @@ const AnswerArea = ({ question, answers, setAnswers, fontSize = "text-base" }) =
     );
   }
 
-  /* ── JODOH — Matching ── */
+  /* ── JODOH — Interactive Matching (Dropdown per item) ── */
   if (currentQ.type === "JODOH") {
+    const userMap = answers[currentQ.id] && typeof answers[currentQ.id] === "object"
+      ? answers[currentQ.id]
+      : {};
+
     return (
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
-          Klik setiap baris untuk mengonfirmasi pasangan:
+          Pasangkan setiap pernyataan di kiri dengan jawaban yang tepat di kanan:
         </p>
         {currentQ.pairs?.map((pair, idx) => {
-          const isConfirmed = answers[currentQ.id]?.[idx] === idx;
+          const picked = userMap[idx];
+          const hasSelection = picked !== undefined && picked !== null && picked !== "";
           return (
-            <button
+            <div
               key={idx}
-              onClick={() => {
-                playSound("pop");
-                const userAnswer = answers[currentQ.id] || {};
-                setAnswers({
-                  ...answers,
-                  [currentQ.id]: { ...userAnswer, [idx]: isConfirmed ? null : idx },
-                });
-              }}
-              className={`flex w-full items-center gap-4 rounded-2xl border-2 p-4 text-left transition-all ${
-                isConfirmed
-                  ? "border-emerald-300 bg-gradient-to-r from-emerald-50 to-green-50 shadow-md shadow-emerald-100"
-                  : "border-slate-200 bg-white hover:border-emerald-200 hover:bg-slate-50"
+              className={`flex flex-col sm:flex-row sm:items-center gap-3 rounded-2xl border-2 p-4 transition-all ${
+                hasSelection
+                  ? "border-indigo-300 bg-indigo-50/50 shadow-sm"
+                  : "border-slate-200 bg-white"
               }`}
             >
-              <div
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold transition ${
-                  isConfirmed ? "bg-gradient-to-br from-emerald-400 to-green-500 text-white" : "bg-slate-100 text-slate-500"
-                }`}
+              <div className="flex flex-1 items-center gap-3 min-w-0">
+                <div
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold transition ${
+                    hasSelection ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-500"
+                  }`}
+                >
+                  {idx + 1}
+                </div>
+                <div
+                  className={`flex-1 html-content font-medium text-slate-800 min-w-0 break-words ${fontSize}`}
+                  dangerouslySetInnerHTML={{ __html: typeof pair.left === "object" && pair.left !== null ? (pair.left.text || "") : String(pair.left || "") }}
+                />
+              </div>
+
+              <i className="hidden sm:inline fas fa-arrow-right text-xs text-slate-300 shrink-0" />
+
+              <select
+                value={hasSelection ? String(picked) : ""}
+                onChange={(e) => {
+                  playSound("pop");
+                  const val = e.target.value;
+                  const next = { ...userMap };
+                  if (val === "") {
+                    delete next[idx];
+                  } else {
+                    next[idx] = Number(val);
+                  }
+                  setAnswers({ ...answers, [currentQ.id]: next });
+                }}
+                className="w-full sm:w-56 rounded-xl border-2 border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-700 outline-none focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50 transition"
               >
-                {isConfirmed ? <i className="fas fa-check text-xs" /> : idx + 1}
-              </div>
-              <div className="flex flex-1 items-center gap-3">
-                <div
-                  className={`flex-1 html-content font-medium text-slate-800 ${fontSize}`}
-                  dangerouslySetInnerHTML={{ __html: typeof pair.left === 'object' && pair.left !== null ? (pair.left.text || "") : String(pair.left || "") }}
-                />
-                <i className="fas fa-arrows-left-right text-xs text-slate-300 shrink-0" />
-                <div
-                  className={`flex-1 html-content text-slate-600 ${fontSize}`}
-                  dangerouslySetInnerHTML={{ __html: typeof pair.right === 'object' && pair.right !== null ? (pair.right.text || "") : String(pair.right || "") }}
-                />
-              </div>
-            </button>
+                <option value="">-- Pilih pasangan --</option>
+                {shuffledRight.map((item) => (
+                  <option key={item.origIdx} value={String(item.origIdx)}>
+                    {item.text || `Pilihan ${item.origIdx + 1}`}
+                  </option>
+                ))}
+              </select>
+            </div>
           );
         })}
         <button
+          type="button"
           onClick={() => {
             playSound("click");
             setAnswers({ ...answers, [currentQ.id]: {} });

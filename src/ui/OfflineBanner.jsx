@@ -30,7 +30,7 @@ const OfflineBanner = () => {
       className={`fixed top-0 left-0 right-0 z-[100] flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold transition-all duration-500 ${
         isOffline
           ? "bg-red-600 text-white"
-          : "bg-green-600 text-white animate-fade-in"
+          : "bg-emerald-600 text-white animate-fade-in"
       }`}
     >
       {isOffline ? (
@@ -41,9 +41,9 @@ const OfflineBanner = () => {
         </>
       ) : (
         <>
-          <i className="fas fa-wifi text-green-200 text-xs" />
+          <i className="fas fa-wifi text-emerald-200 text-xs" />
           <span>Koneksi kembali normal</span>
-          <i className="fas fa-check text-green-200 text-xs" />
+          <i className="fas fa-check text-emerald-200 text-xs" />
         </>
       )}
     </div>

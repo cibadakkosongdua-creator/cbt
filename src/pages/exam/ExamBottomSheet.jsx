@@ -1,5 +1,13 @@
 import React, { useState, useRef, useCallback, useEffect } from "react";
 
+const isAnsweredValue = (val) => {
+  if (val === undefined || val === null) return false;
+  if (typeof val === "string") return val.trim().length > 0;
+  if (Array.isArray(val)) return val.length > 0;
+  if (typeof val === "object") return Object.values(val).some((v) => v !== undefined && v !== null);
+  return true;
+};
+
 const SNAP_COLLAPSED = 68;
 const SNAP_HALF      = 45;   // vh
 const SNAP_FULL      = 82;   // vh
@@ -69,7 +77,7 @@ const ExamBottomSheet = ({
     return () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); };
   }, [isDragging, sheetHeight, snapToNearest, vhToPx]);
 
-  const answered      = Object.keys(answers).length;
+  const answered      = questions.filter((q) => isAnsweredValue(answers[q.id])).length;
   const doubtfulCount = Object.keys(doubtful).filter((k) => doubtful[k]).length;
   const progress      = questions.length ? Math.round((answered / questions.length) * 100) : 0;
 
@@ -83,7 +91,7 @@ const ExamBottomSheet = ({
       {/* Backdrop */}
       {isExpanded && (
         <div
-          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] transition-opacity md:hidden"
+          className="fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] transition-opacity lg:hidden"
           onClick={() => setSheetHeight(SNAP_COLLAPSED)}
         />
       )}
@@ -91,7 +99,7 @@ const ExamBottomSheet = ({
       {/* Sheet */}
       <div
         ref={sheetRef}
-        className="fixed inset-x-0 bottom-0 z-50 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 lg:hidden"
         style={{
           height: `${sheetHeight}px`,
           transition: isDragging ? "none" : "height 0.3s cubic-bezier(0.32,0.72,0,1)",
@@ -181,7 +189,7 @@ const ExamBottomSheet = ({
                 {questions.map((q, idx) => {
                   const isActive   = currentIndex === idx;
                   const isDoubtful = doubtful[q.id];
-                  const isAnswered = answers[q.id] !== undefined;
+                  const isAnswered = isAnsweredValue(answers[q.id]);
                   return (
                     <button
                       key={q.id}

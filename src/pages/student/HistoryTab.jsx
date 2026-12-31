@@ -1,7 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { getPassScore, getSubtesLabel, isTKA } from "../../lib/examConfig";
-import ScoreTrendChart from "../../components/student/ScoreTrendChart";
 
 /**
  * Subject-specific icon and gradient for the left-side badge on each history row.
@@ -74,7 +73,7 @@ const HistoryTab = ({ history, loading, examConfig }) => {
                   {/* Info */}
                   <div className="flex-1 min-w-0">
                     <div className="font-semibold text-slate-900 truncate">
-                      {h.examName || "Ujian"}
+                      {h.examName || h.exam_name || "Ujian"}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
                       <div className="flex items-center gap-2">

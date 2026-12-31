@@ -21,7 +21,7 @@ const ExamTour = ({ run, onFinish }) => {
     },
     {
       target: ".tour-sidebar",
-      content: "Di panel ini Anda bisa melihat indikator semua soal dan langsung lompat ke soal tertentu. Kuning untuk ragu-ragu, Hijau untuk sudah dijawab.",
+      content: "Di panel ini Anda bisa melihat indikator semua soal dan langsung lompat ke soal tertentu. Kuning untuk ragu-ragu, Ungu/Biru untuk sudah dijawab.",
       placement: "left",
     },
     {

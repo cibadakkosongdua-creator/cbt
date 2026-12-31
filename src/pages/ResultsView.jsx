@@ -8,7 +8,7 @@ import Page from "../ui/Page";
 import Container from "../ui/Container";
 import Card from "../ui/Card";
 import Button from "../ui/Button";
-import { DEFAULT_EXAM_CONFIG } from "../lib/examConfig";
+import { DEFAULT_EXAM_CONFIG, normalizeSettings, normalizeResult, escapeHtml } from "../lib/examConfig";
 import { getQuestionTypeMeta } from "../lib/uiMeta";
 import Certificate from "../components/Certificate";
 import { useMath } from "../lib/utils";
@@ -29,14 +29,7 @@ const ResultsView = ({ resultId }) => {
         const { data: rData, error: rErr } = await supabase.from("results").select("*").eq("id", resultId).single();
         if (rErr) throw rErr;
         if (rData) {
-          const data = { 
-            ...rData, 
-            studentName: rData.student_name,
-            studentId: rData.student_id,
-            examName: rData.exam_name,
-            passScore: rData.pass_score,
-            submittedAt: rData.submitted_at ? new Date(rData.submitted_at) : new Date() 
-          };
+          const data = normalizeResult(rData);
           setResult(data);
 
           const pScore = data.pass_score || 70;
@@ -55,23 +48,7 @@ const ResultsView = ({ resultId }) => {
           const { data: cData } = await supabase.from("settings").select("*").eq("id", 1).single();
           
           if (cData) {
-            // Priority 1: show_results (Snake Case from DB)
-            // Priority 2: showResults (Camel Case fallback)
-            // Priority 3: Default from examConfig
-            let showResultsValue = DEFAULT_EXAM_CONFIG.showResults;
-            
-            if (cData.show_results !== undefined && cData.show_results !== null) {
-              showResultsValue = cData.show_results;
-            } else if (cData.showResults !== undefined && cData.showResults !== null) {
-              showResultsValue = cData.showResults;
-            }
-            
-            const normalized = {
-              ...DEFAULT_EXAM_CONFIG,
-              ...cData,
-              showResults: Boolean(showResultsValue),
-            };
-            setExamConfig(normalized);
+            setExamConfig(normalizeSettings(cData));
           } else {
             setExamConfig(DEFAULT_EXAM_CONFIG);
           }
@@ -256,7 +233,9 @@ const ResultsView = ({ resultId }) => {
               </span>
               <span className="flex items-center gap-1.5">
                 <i className="fas fa-calendar-check" />
-                {result.submittedAt?.toDate?.().toLocaleString("id-ID") || "–"}
+                {result.submittedAt
+                  ? result.submittedAt.toLocaleString("id-ID")
+                  : "–"}
               </span>
               <span className="flex items-center gap-1.5">
                 <i className="fas fa-stopwatch" />
@@ -284,15 +263,15 @@ const ResultsView = ({ resultId }) => {
               const qRows = questions.map((q, idx) => {
                 const st = getAnswerStatus(q.id);
                 if (!st) return "";
-                const stripped = (q.question || "").replace(/<[^>]*>/g, "").substring(0, 120);
+                const stripped = (typeof q.question === "object" ? (q.question?.text || "") : String(q.question || "")).replace(/<[^>]*>/g, "").substring(0, 120);
                 return `<tr>
                   <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-size:11px">${idx + 1}</td>
-                  <td style="padding:6px 8px;border:1px solid #e2e8f0;font-size:11px">${stripped}${stripped.length >= 120 ? "..." : ""}</td>
-                  <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-size:11px">${q.type}</td>
+                  <td style="padding:6px 8px;border:1px solid #e2e8f0;font-size:11px">${escapeHtml(stripped)}${stripped.length >= 120 ? "..." : ""}</td>
+                  <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-size:11px">${escapeHtml(q.type)}</td>
                   <td style="padding:6px 8px;border:1px solid #e2e8f0;text-align:center;font-weight:700;color:${st.isCorrect ? "#059669" : "#dc2626"};font-size:11px">${st.isCorrect ? "✓ Benar" : "✗ Salah"}</td>
                 </tr>`;
               }).join("");
-              printWin.document.write(`<!DOCTYPE html><html><head><title>Detail Hasil - ${result.student_name}</title>
+              printWin.document.write(`<!DOCTYPE html><html><head><title>Detail Hasil - ${escapeHtml(result.student_name)}</title>
               <style>
                 *{margin:0;padding:0;box-sizing:border-box}
                 body{font-family:'Segoe UI',system-ui,sans-serif;padding:24px;color:#1e293b;max-width:800px;margin:0 auto;font-size:12px}
@@ -316,12 +295,12 @@ const ResultsView = ({ resultId }) => {
                 <p>SDN 02 Cibadak — Smart CBT</p>
               </div>
               <div class="info">
-                <div><div class="label">Nama</div><div class="val">${result.student_name || "-"}</div></div>
-                <div><div class="label">Kelas</div><div class="val">${result.kelas || "-"}</div></div>
-                <div><div class="label">Mapel/Subtes</div><div class="val">${result.subtes || "-"}</div></div>
-                <div><div class="label">Ujian</div><div class="val">${result.exam_name || "Ujian"}</div></div>
+                <div><div class="label">Nama</div><div class="val">${escapeHtml(result.student_name || "-")}</div></div>
+                <div><div class="label">Kelas</div><div class="val">${escapeHtml(result.kelas || "-")}</div></div>
+                <div><div class="label">Mapel/Subtes</div><div class="val">${escapeHtml(result.subtes || "-")}</div></div>
+                <div><div class="label">Ujian</div><div class="val">${escapeHtml(result.exam_name || "Ujian")}</div></div>
                 <div><div class="label">Tanggal</div><div class="val">${result.submittedAt instanceof Date ? result.submittedAt.toLocaleDateString("id-ID") : "-"}</div></div>
-                <div><div class="label">Durasi</div><div class="val">${result.duration ?? "-"} menit</div></div>
+                <div><div class="label">Durasi</div><div class="val">${escapeHtml(result.duration ?? "-")} menit</div></div>
               </div>
               <div class="score-bar">
                 <div class="big">${result.score ?? 0}</div>
@@ -348,7 +327,7 @@ const ResultsView = ({ resultId }) => {
               const printWin = window.open('', '_blank');
               if (!printWin || !certRef.current) return;
               printWin.document.write(`
-                <html><head><title>Sertifikat - ${result.student_name}</title>
+                <html><head><title>Sertifikat - ${escapeHtml(result.student_name)}</title>
                 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
                 <style>body{margin:0;}</style></head>
                 <body>${certRef.current.innerHTML}
@@ -463,8 +442,18 @@ const ResultsView = ({ resultId }) => {
                         {q.type === "PG" && (
                           <div className="space-y-2">
                             {q.options.map((opt, optIdx) => {
-                              const isUserAnswer = status.userAnswer === optIdx;
-                              const isCorrectAnswer = optIdx === status.correct;
+                              const userNum =
+                                status.userAnswer !== undefined && status.userAnswer !== null && status.userAnswer !== ""
+                                  ? Number(status.userAnswer)
+                                  : NaN;
+                              const rawCorr = status.correct !== undefined && status.correct !== null ? String(status.correct).trim() : "";
+                              const corrNum = /^[A-E]$/i.test(rawCorr)
+                                ? rawCorr.toUpperCase().charCodeAt(0) - 65
+                                : rawCorr !== ""
+                                  ? Number(rawCorr)
+                                  : NaN;
+                              const isUserAnswer = userNum === optIdx;
+                              const isCorrectAnswer = corrNum === optIdx;
                               return (
                                 <div
                                   key={optIdx}
@@ -563,9 +552,11 @@ const ResultsView = ({ resultId }) => {
                                       }
                                     >
                                       Jawaban:{" "}
-                                      {status.userAnswer?.[sIdx]
+                                      {status.userAnswer?.[sIdx] === true
                                         ? "BENAR"
-                                        : "SALAH"}
+                                        : status.userAnswer?.[sIdx] === false
+                                          ? "SALAH"
+                                          : "(Belum dijawab)"}
                                     </span>
                                     <span className="text-slate-400">·</span>
                                     <span className="text-slate-500">
@@ -620,10 +611,10 @@ const ResultsView = ({ resultId }) => {
                             {q.options?.map((opt, oIdx) => {
                               const isSelected =
                                 Array.isArray(status.userAnswer) &&
-                                status.userAnswer.includes(oIdx);
+                                status.userAnswer.some((v) => String(v) === String(oIdx));
                               const isCorrect =
                                 Array.isArray(status.correct) &&
-                                status.correct.includes(oIdx);
+                                status.correct.some((v) => String(v) === String(oIdx));
                               return (
                                 <div
                                   key={oIdx}

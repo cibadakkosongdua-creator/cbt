@@ -65,7 +65,7 @@ const CommandPalette = ({
       type: "action",
       icon: "fa-plus-circle",
       title: "Tambah Soal Baru",
-      subtitle: "Quick action",
+      subtitle: "Aksi cepat",
       action: () => {
         onNavigate?.("questions");
         onClose?.();
@@ -76,7 +76,7 @@ const CommandPalette = ({
       type: "action",
       icon: "fa-user-plus",
       title: "Tambah Siswa Baru",
-      subtitle: "Quick action",
+      subtitle: "Aksi cepat",
       action: () => {
         onNavigate?.("students");
         onClose?.();
@@ -87,7 +87,7 @@ const CommandPalette = ({
       type: "action",
       icon: "fa-download",
       title: "Export Hasil Excel",
-      subtitle: "Quick action",
+      subtitle: "Aksi cepat",
       action: () => {
         onNavigate?.("results");
         onClose?.();
@@ -98,7 +98,7 @@ const CommandPalette = ({
       id: "action:logout",
       type: "action",
       icon: "fa-sign-out-alt",
-      title: "Logout dari Dashboard",
+      title: "Keluar dari Dashboard",
       subtitle: "Keluar sesi admin",
       action: () => {
         onLogout?.();
@@ -112,7 +112,7 @@ const CommandPalette = ({
         type: "action",
         icon: "fa-eye",
         title: "🔵 Preview Literasi",
-        subtitle: "Quick action",
+        subtitle: "Aksi cepat",
         action: () => {
           onPreview?.("literasi");
           onClose?.();
@@ -123,7 +123,7 @@ const CommandPalette = ({
         type: "action",
         icon: "fa-eye",
         title: "🟠 Preview Numerasi",
-        subtitle: "Quick action",
+        subtitle: "Aksi cepat",
         action: () => {
           onPreview?.("numerasi");
           onClose?.();
@@ -148,11 +148,13 @@ const CommandPalette = ({
 
     // Questions (data search)
     questions.slice(0, 100).forEach((q) => {
+      const rawText = typeof q.question === "object" ? (q.question?.text || "") : String(q.question || "");
+      const plainText = rawText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().substring(0, 80);
       items.push({
         id: `question:${q.id}`,
         type: "question",
         icon: "fa-question-circle",
-        title: (q.question || "").substring(0, 80),
+        title: plainText || "(Soal tanpa teks)",
         subtitle: `${q.type || "PG"} · ${getSubtesLabel(q.subtes || "literasi")}`,
         action: () => {
           onNavigate?.("questions");
@@ -167,7 +169,7 @@ const CommandPalette = ({
         id: `result:${r.id}`,
         type: "result",
         icon: "fa-chart-bar",
-        title: `${r.studentName} — Skor ${r.score}`,
+        title: `${r.studentName ?? r.student_name ?? "Siswa"} — Skor ${r.score}`,
         subtitle: `${getSubtesLabel(r.subtes || "literasi")}`,
         action: () => {
           onNavigate?.("results");
@@ -320,11 +322,12 @@ const CommandPalette = ({
                       </div>
                       <div className="flex-1 min-w-0">
                         <div
-                          className={`truncate font-semibold html-content ${
+                          className={`truncate font-semibold ${
                             isSelected ? "text-indigo-700" : "text-slate-800"
                           }`}
-                          dangerouslySetInnerHTML={{ __html: item.title }}
-                        />
+                        >
+                          {item.title}
+                        </div>
                         <div className="truncate text-xs text-slate-400">
                           {item.subtitle}
                         </div>

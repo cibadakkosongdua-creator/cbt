@@ -36,7 +36,7 @@ const BackupPanel = () => {
       title: "Unduh Backup Database?",
       html: `
         <div class="text-left text-sm text-slate-600 space-y-2">
-          <p>Semua data akan diunduh sebagai file <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">.json</code> terenkripsi-ringan.</p>
+          <p>Semua data akan diunduh sebagai file <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">.json</code> <strong>tanpa enkripsi</strong>. Jaga kerahasiaan file ini karena berisi data siswa.</p>
           <ul class="pl-5 list-disc text-xs space-y-1">
             ${COLLECTIONS.map((c) => `<li>${c.label}</li>`).join("")}
             <li>Pengaturan Ujian</li>
@@ -63,14 +63,16 @@ const BackupPanel = () => {
 
       // Tables
       for (const c of COLLECTIONS) {
-        const { data } = await supabase.from(c.name).select("*");
+        const { data, error } = await supabase.from(c.name).select("*");
+        if (error) throw new Error(`Gagal membaca tabel ${c.label}: ${error.message}`);
         payload.collections[c.name] = (data || []).map((row) => ({
           id: row.id,
           data: sanitize(row),
         }));
       }
       // Settings
-      const { data: settingsData } = await supabase.from("settings").select("*").eq("id", 1).single();
+      const { data: settingsData, error: settingsError } = await supabase.from("settings").select("*").eq("id", 1).single();
+      if (settingsError) throw new Error(`Gagal membaca pengaturan: ${settingsError.message}`);
       if (settingsData) payload.settings = sanitize(settingsData);
 
       const totalDocs = Object.values(payload.collections).reduce((a, arr) => a + arr.length, 0);

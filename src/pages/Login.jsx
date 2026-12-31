@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { useAuthStore } from "../store/authStore";
 import { supabase } from "../lib/supabase";
 import Swal from "sweetalert2";
-import { isAllowedAdmin } from "../lib/auth";
 import { playSound } from "../lib/soundUtils";
 
 const Login = () => {
@@ -63,7 +62,7 @@ const Login = () => {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `http://localhost:5173/`,
+          redirectTo: `${window.location.origin}/`,
         },
       });
       if (error) throw error;
