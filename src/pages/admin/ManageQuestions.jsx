@@ -185,9 +185,6 @@ const ManageQuestions = () => {
         image: form.image,
         explanation: form.explanation || "",
         difficulty: form.difficulty,
-        ...(editingId
-          ? { updated_at: new Date().toISOString() }
-          : {}),
       };
 
       if (form.type === "PG") {
@@ -288,7 +285,7 @@ const ManageQuestions = () => {
 
   const handleDuplicate = async (q) => {
     try {
-      const { id, ...data } = q;
+      const { id: _id, created_at: _createdAt, ...data } = q;
       const stripped = typeof data.question === 'string' ? data.question.replace(/<[^>]*>/g, '') : '';
       const { error } = await supabase.from("questions").insert({
         ...data,
@@ -642,7 +639,7 @@ ${schemaExample}`;
     try {
       const selectedQuestions = questions.filter((q) => selectedIds.has(q.id));
       const dupRows = selectedQuestions.map((q) => {
-        const { id, ...data } = q;
+        const { id: _id, created_at: _createdAt, ...data } = q;
         return { ...data };
       });
       const { error } = await supabase.from("questions").insert(dupRows);

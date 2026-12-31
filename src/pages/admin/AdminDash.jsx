@@ -368,18 +368,8 @@ const AdminDash = () => {
     const channel = supabase
       .channel("settings-admin-dash-ch")
       .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, (payload) => {
-        const data = payload.new;
-        if (!data) return;
-        setExamConfig(prev => ({
-          ...prev,
-          ...data,
-          examType: data.exam_type || data.examType || prev.examType,
-          activeMapel: data.active_mapel || data.activeMapel || prev.activeMapel,
-          isActive: data.is_active !== undefined ? data.is_active : (data.isActive !== undefined ? data.isActive : prev.isActive),
-          duration: data.duration || prev.duration,
-          token: data.token || prev.token,
-          randomizeQuestions: data.randomize_questions !== undefined ? data.randomize_questions : (data.randomizeQuestions !== undefined ? data.randomizeQuestions : prev.randomizeQuestions),
-        }));
+        if (!payload.new) return;
+        setExamConfig(normalizeSettings(payload.new));
       })
       .subscribe();
     

@@ -6,7 +6,7 @@ import Card from "../../ui/Card";
 import Button from "../../ui/Button";
 import EmptyState from "../../ui/EmptyState";
 import { toastSuccess, toastError } from "../../lib/notify";
-import { DEFAULT_EXAM_CONFIG, getPassScore, getSubtesLabel, isTKA, MAPEL_LIST, escapeHtml } from "../../lib/examConfig";
+import { DEFAULT_EXAM_CONFIG, getPassScore, getSubtesLabel, isTKA, MAPEL_LIST, escapeHtml, normalizeSettings } from "../../lib/examConfig";
 import { logActivity } from "../../lib/activityLog";
 import { useAuthStore } from "../../store/authStore";
 import StudentProfileModal from "../../ui/StudentProfileModal";
@@ -71,12 +71,12 @@ const ManageResults = () => {
 
   useEffect(() => {
     supabase.from("settings").select("*").eq("id", 1).single().then(({ data }) => {
-      if (data) setExamConfig((prev) => ({ ...prev, ...data }));
+      if (data) setExamConfig(normalizeSettings(data));
     });
     const settingsChannel = supabase
       .channel("settings-results-ch")
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "settings" }, (payload) => {
-        setExamConfig((prev) => ({ ...prev, ...payload.new }));
+        if (payload.new) setExamConfig(normalizeSettings(payload.new));
       })
       .subscribe();
     return () => supabase.removeChannel(settingsChannel);

@@ -37,6 +37,7 @@ export const ACTION_META = {
   question_added:        { label: "Soal Ditambah",         icon: "fa-plus-circle",      color: "text-violet-600",  bg: "bg-violet-100" },
   question_edited:       { label: "Soal Diedit",           icon: "fa-pen-to-square",    color: "text-violet-600",  bg: "bg-violet-100" },
   question_deleted:      { label: "Soal Dihapus",          icon: "fa-trash",            color: "text-red-600",     bg: "bg-red-100" },
+  question_duplicated:   { label: "Soal Diduplikat",       icon: "fa-copy",             color: "text-amber-600",   bg: "bg-amber-100" },
   questions_imported:    { label: "Soal Diimpor",          icon: "fa-file-import",      color: "text-emerald-600", bg: "bg-emerald-100" },
   questions_bulk_deleted:{ label: "Soal Bulk Delete",      icon: "fa-trash-can",        color: "text-red-600",     bg: "bg-red-100" },
   questions_bulk_duplicated:{ label: "Soal Diduplikat",    icon: "fa-copy",             color: "text-amber-600",   bg: "bg-amber-100" },
